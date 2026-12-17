@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { APR_ENGINE, APR_ENGINE_VERSION, aprInputSchema, calculateApr, type AprInputs } from "./apr-engine";
 import { databaseIdSchema } from "./domain";
+import { requireUnlocked } from "./gate.server";
 
 function calculationClient() {
   const url = process.env["SUPABASE_URL"];
@@ -167,6 +168,7 @@ async function prepareAprCalculation(client: CalculationClient, data: AprInputs)
 export const executeAprCalculation = createServerFn({ method: "POST" })
   .inputValidator(aprInputSchema)
   .handler(async ({ data }) => {
+    await requireUnlocked();
     const client = calculationClient();
     const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(client, data);
     const result = calculateApr(prepared);
@@ -225,6 +227,7 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
 export const getCalculationRun = createServerFn({ method: "GET" })
   .inputValidator(z.object({ id: databaseIdSchema }))
   .handler(async ({ data }) => {
+    await requireUnlocked();
     const client = calculationClient();
     const { data: run, error } = await client.from("calculation_runs").select("*").eq("id", data.id).maybeSingle();
     if (error) throw new Error(`No se pudo consultar el cálculo: ${error.message}`);
