@@ -8,6 +8,13 @@
       "when": 1797196655963,
       "tag": "0000_create_verificaracks_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797639000000,
+      "tag": "0001_lock_down_public_data_access",
+      "breakpoints": true
     }
   ]
 }
