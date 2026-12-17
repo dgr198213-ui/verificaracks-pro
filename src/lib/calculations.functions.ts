@@ -1,15 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requireUnlocked } from "./gate.server";
 import { APR_ENGINE, APR_ENGINE_VERSION, aprInputSchema, calculateApr, type AprInputs } from "./apr-engine";
 import { databaseIdSchema } from "./domain";
 
-function calculationClient() {
+async function calculationClient() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
 
-type CalculationClient = ReturnType<typeof calculationClient>;
+type CalculationClient = Awaited<ReturnType<typeof calculationClient>>;
 type EvidenceRecord = {
   id: string;
   document_id: string | null;
@@ -156,7 +156,7 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
   .inputValidator(aprInputSchema)
   .handler(async ({ data }) => {
     await requireUnlocked();
-    const client = calculationClient();
+    const client = await calculationClient();
     const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(client, data);
     const result = calculateApr(prepared);
 
