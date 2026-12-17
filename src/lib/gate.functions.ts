@@ -6,8 +6,9 @@ import { getGateSession, passwordMatches } from "./gate.server";
 export const getSiteAccess = createServerFn({ method: "GET" }).handler(async () => {
   setResponseHeader("Cache-Control", "private, no-store");
   const configured = Boolean(process.env["SITE_PASSWORD"]);
+  if (!configured) return { configured: false, unlocked: false };
   const session = await getGateSession();
-  return { configured, unlocked: configured && session.data.unlocked === true };
+  return { configured: true, unlocked: session.data.unlocked === true };
 });
 
 export const unlockSite = createServerFn({ method: "POST" })

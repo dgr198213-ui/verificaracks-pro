@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
+  redirect,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
@@ -54,7 +55,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     if (location.pathname === "/unlock") return;
     const access = await getSiteAccess();
     if (!access.configured || !access.unlocked) {
-      const { redirect } = await import("@tanstack/react-router");
       throw redirect({ to: "/unlock" });
     }
   },

@@ -214,6 +214,7 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
 export const getCalculationRun = createServerFn({ method: "GET" })
   .inputValidator(z.object({ id: databaseIdSchema }))
   .handler(async ({ data }) => {
+    await requireUnlocked();
     const client = calculationClient();
     const { data: run, error } = await client.from("calculation_runs").select("*").eq("id", data.id).maybeSingle();
     if (error) throw new Error(`No se pudo consultar el cálculo: ${error.message}`);
