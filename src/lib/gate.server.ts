@@ -11,7 +11,7 @@ function sessionConfig() {
     password,
     name: "verificaracks-access",
     maxAge: 60 * 60 * 24 * 7,
-    cookie: { httpOnly: true, secure: true, sameSite: "none" as const, path: "/" },
+    cookie: { httpOnly: true, secure: process.env["NODE_ENV"] === "production", sameSite: "lax" as const, path: "/" },
   };
 }
 

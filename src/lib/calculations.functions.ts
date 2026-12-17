@@ -1,24 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireUnlocked } from "./gate.server";
 import { APR_ENGINE, APR_ENGINE_VERSION, aprInputSchema, calculateApr, type AprInputs } from "./apr-engine";
 import { databaseIdSchema } from "./domain";
 
 function calculationClient() {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) throw new Error("La conexión con Lovable Cloud no está configurada.");
-  return createClient(url, key, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const headers = new Headers(init?.headers);
-        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
-        headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
-      },
-    },
-  });
+  return supabaseAdmin;
 }
 
 type CalculationClient = ReturnType<typeof calculationClient>;
@@ -167,6 +155,7 @@ async function prepareAprCalculation(client: CalculationClient, data: AprInputs)
 export const executeAprCalculation = createServerFn({ method: "POST" })
   .inputValidator(aprInputSchema)
   .handler(async ({ data }) => {
+    await requireUnlocked();
     const client = calculationClient();
     const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(client, data);
     const result = calculateApr(prepared);
