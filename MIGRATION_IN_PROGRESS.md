@@ -1,1 +1,0 @@
-VerificaRacks Pro source migration baseline from Lovable commit 3e058bcf85ebff5fcc4feff67b42c4ba59aa1582. This marker will be removed in the complete migration commit. No secrets or .env files are included.
