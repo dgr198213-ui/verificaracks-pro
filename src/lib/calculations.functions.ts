@@ -1,28 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
 import { APR_ENGINE, APR_ENGINE_VERSION, aprInputSchema, calculateApr, type AprInputs } from "./apr-engine";
 import { databaseIdSchema } from "./domain";
 import { requireUnlocked } from "./gate.server";
 
-function calculationClient() {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) throw new Error("La conexión con Lovable Cloud no está configurada.");
-  return createClient(url, key, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const headers = new Headers(init?.headers);
-        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
-        headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
-      },
-    },
-  });
+async function calculationClient() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
 }
 
-type CalculationClient = ReturnType<typeof calculationClient>;
+type CalculationClient = Awaited<ReturnType<typeof calculationClient>>;
 type EvidenceRecord = {
   id: string;
   document_id: string | null;
@@ -169,7 +156,7 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
   .inputValidator(aprInputSchema)
   .handler(async ({ data }) => {
     await requireUnlocked();
-    const client = calculationClient();
+    const client = await calculationClient();
     const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(client, data);
     const result = calculateApr(prepared);
 
@@ -228,7 +215,7 @@ export const getCalculationRun = createServerFn({ method: "GET" })
   .inputValidator(z.object({ id: databaseIdSchema }))
   .handler(async ({ data }) => {
     await requireUnlocked();
-    const client = calculationClient();
+    const client = await calculationClient();
     const { data: run, error } = await client.from("calculation_runs").select("*").eq("id", data.id).maybeSingle();
     if (error) throw new Error(`No se pudo consultar el cálculo: ${error.message}`);
     if (!run) return null;
