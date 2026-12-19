@@ -10,6 +10,7 @@ import {
   History,
   LayoutDashboard,
   LibraryBig,
+  ListChecks,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -29,6 +30,7 @@ const navigation = [
   { path: "/comparador", label: "Comparador", icon: GitCompareArrows },
   { path: "/biblioteca", label: "Biblioteca técnica", icon: LibraryBig },
   { path: "/trazabilidad", label: "Trazabilidad", icon: History },
+  { path: "/alcance", label: "Alcance normativo", icon: ListChecks },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AlcanceRouteImport } from './routes/alcance'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as ComparadorRouteImport } from './routes/comparador'
@@ -24,6 +25,11 @@ import { Route as UnlockRouteImport } from './routes/unlock'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlcanceRoute = AlcanceRouteImport.update({
+  id: '/alcance',
+  path: '/alcance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BibliotecaRoute = BibliotecaRouteImport.update({
@@ -79,6 +85,7 @@ const UnlockRoute = UnlockRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/alcance': typeof AlcanceRoute
   '/biblioteca': typeof BibliotecaRoute
   '/buscar': typeof BuscarRoute
   '/comparador': typeof ComparadorRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/alcance': typeof AlcanceRoute
   '/biblioteca': typeof BibliotecaRoute
   '/buscar': typeof BuscarRoute
   '/comparador': typeof ComparadorRoute
@@ -106,6 +114,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/alcance': typeof AlcanceRoute
   '/biblioteca': typeof BibliotecaRoute
   '/buscar': typeof BuscarRoute
   '/comparador': typeof ComparadorRoute
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/alcance'
     | '/biblioteca'
     | '/buscar'
     | '/comparador'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/alcance'
     | '/biblioteca'
     | '/buscar'
     | '/comparador'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/alcance'
     | '/biblioteca'
     | '/buscar'
     | '/comparador'
@@ -161,6 +173,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AlcanceRoute: typeof AlcanceRoute
   BibliotecaRoute: typeof BibliotecaRoute
   BuscarRoute: typeof BuscarRoute
   ComparadorRoute: typeof ComparadorRoute
@@ -180,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alcance': {
+      id: '/alcance'
+      path: '/alcance'
+      fullPath: '/alcance'
+      preLoaderRoute: typeof AlcanceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/biblioteca': {
@@ -257,6 +277,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AlcanceRoute: AlcanceRoute,
   BibliotecaRoute: BibliotecaRoute,
   BuscarRoute: BuscarRoute,
   ComparadorRoute: ComparadorRoute,
