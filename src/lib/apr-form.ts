@@ -4,27 +4,54 @@ import { aprInputSchema } from "./apr-engine";
 export const APR_FORM_STEPS = [
   {
     title: "Identificación",
-    description: "Vincula el cálculo a un fabricante y sistema solamente cuando la relación esté confirmada.",
+    description:
+      "Vincula el cálculo a un fabricante y sistema solamente cuando la relación esté confirmada.",
     fields: ["configurationName", "runBy", "manufacturerId", "systemId"],
   },
   {
     title: "Geometría y cargas",
-    description: "Indica la configuración y las acciones conocidas. Los campos vacíos permanecen como datos ausentes.",
-    fields: ["heightMm", "levels", "verticalPitchMm", "spanMm", "frameDepthMm", "bays", "palletsPerLevel", "palletMassKg", "centerOfGravityMm"],
+    description:
+      "Indica la configuración y las acciones conocidas. Los campos vacíos permanecen como datos ausentes.",
+    fields: [
+      "heightMm",
+      "levels",
+      "verticalPitchMm",
+      "spanMm",
+      "frameDepthMm",
+      "bays",
+      "palletsPerLevel",
+      "palletMassKg",
+      "centerOfGravityMm",
+    ],
   },
   {
     title: "Larguero y fuentes",
-    description: "Selecciona un componente versionado o introduce sus propiedades con una evidencia identificada.",
-    fields: ["beamComponentId", "beamSourceId", "beamProfile", "beamThicknessMm", "iyCm4", "welCm3", "avCm2", "fyMpa", "eMpa", "gammaM0", "deflectionDivisor"],
+    description:
+      "Selecciona un componente versionado o introduce sus propiedades con una evidencia identificada.",
+    fields: [
+      "beamComponentId",
+      "beamSourceId",
+      "beamProfile",
+      "beamThicknessMm",
+      "iyCm4",
+      "welCm3",
+      "avCm2",
+      "fyMpa",
+      "eMpa",
+      "gammaM0",
+      "deflectionDivisor",
+    ],
   },
   {
     title: "Conexión documentada",
-    description: "La conexión solo se contrasta con una evidencia verificada y coherente con el sistema.",
+    description:
+      "La conexión solo se contrasta con una evidencia verificada y coherente con el sistema.",
     fields: ["connector", "connectionResistanceKn", "connectionSourceId"],
   },
   {
     title: "Bastidor y revisión",
-    description: "Registra el resto de condiciones y revisa el alcance antes de ejecutar. No activan un cálculo global simplificado.",
+    description:
+      "Registra el resto de condiciones y revisa el alcance antes de ejecutar. No activan un cálculo global simplificado.",
     fields: ["uprightProfile", "bracing", "basePlate", "anchors", "slab", "actions"],
   },
 ] as const;
@@ -126,14 +153,19 @@ export function readAprForm(form: FormData) {
 function issueMessage(path: string, code: string): string {
   if (path === "configurationName") return "Escribe un nombre de al menos 3 caracteres.";
   if (path === "runBy") return "Indica la persona responsable de la ejecución.";
-  if (path === "levels" || path === "bays" || path === "palletsPerLevel") return "Introduce un número entero mayor que cero.";
+  if (path === "levels" || path === "bays" || path === "palletsPerLevel")
+    return "Introduce un número entero mayor que cero.";
   if (path === "centerOfGravityMm") return "Introduce cero o un número positivo.";
   if (path.endsWith("Id")) return "Selecciona un registro válido.";
-  if (code === "too_small" || code === "invalid_type" || code === "invalid_format") return "Introduce un número mayor que cero.";
+  if (code === "too_small" || code === "invalid_type" || code === "invalid_format")
+    return "Introduce un número mayor que cero.";
   return "Revisa este campo.";
 }
 
-export function aprFieldErrors(error: ZodError, onlyFields?: readonly string[]): Record<string, string> {
+export function aprFieldErrors(
+  error: ZodError,
+  onlyFields?: readonly string[],
+): Record<string, string> {
   const allowed = onlyFields ? new Set(onlyFields) : null;
   const errors: Record<string, string> = {};
   for (const issue of error.issues) {

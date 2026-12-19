@@ -37,7 +37,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hydrated = useHydrated();
   const navigate = useNavigate();
-  const current = navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ?? navigation[0];
+  const current =
+    navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ?? navigation[0];
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,25 +49,43 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const sidebar = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className={`flex h-16 shrink-0 items-center border-b border-sidebar-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
-        <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="VerificaRacks, panel de control">
+      <div
+        className={`flex h-16 shrink-0 items-center border-b border-sidebar-border ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}
+      >
+        <Link
+          to="/"
+          className="flex min-w-0 items-center gap-3"
+          aria-label="VerificaRacks, panel de control"
+        >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground">
             <ShieldCheck className="size-5" strokeWidth={1.8} aria-hidden="true" />
           </span>
           {!collapsed ? (
             <span className="min-w-0">
-              <span className="block truncate text-[17px] font-semibold tracking-tight">VerificaRacks</span>
-              <span className="block font-mono text-[9px] tracking-[0.12em] text-sidebar-muted uppercase">Capacidad con evidencia</span>
+              <span className="block truncate text-[17px] font-semibold tracking-tight">
+                VerificaRacks
+              </span>
+              <span className="block font-mono text-[9px] tracking-[0.12em] text-sidebar-muted uppercase">
+                Capacidad con evidencia
+              </span>
             </span>
           ) : null}
         </Link>
-        <button className="icon-button shrink-0 text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Cerrar navegación">
+        <button
+          className="icon-button shrink-0 text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-label="Cerrar navegación"
+        >
           <X className="size-5" />
         </button>
       </div>
 
       <div className={`py-4 ${collapsed ? "px-2" : "px-3"}`}>
-        {!collapsed ? <p className="mb-2 px-2 font-mono text-[9px] tracking-[0.16em] text-sidebar-muted uppercase">Espacio de trabajo</p> : null}
+        {!collapsed ? (
+          <p className="mb-2 px-2 font-mono text-[9px] tracking-[0.16em] text-sidebar-muted uppercase">
+            Espacio de trabajo
+          </p>
+        ) : null}
         <nav className="space-y-1" aria-label="Navegación principal">
           {navigation.map((item) => {
             const active = item.path === "/" ? pathname === "/" : pathname.startsWith(item.path);
@@ -79,7 +98,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 title={collapsed ? item.label : undefined}
                 className={`flex min-h-10 items-center rounded-md text-[13px] font-medium transition-colors ${collapsed ? "justify-center px-2" : "gap-3 px-3"} ${active ? "bg-sidebar-accent text-sidebar-foreground shadow-xs" : "text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"}`}
               >
-                <Icon className={`size-[17px] shrink-0 ${active ? "text-accent" : ""}`} strokeWidth={1.7} aria-hidden="true" />
+                <Icon
+                  className={`size-[17px] shrink-0 ${active ? "text-accent" : ""}`}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
                 {!collapsed ? <span className="truncate">{item.label}</span> : null}
               </Link>
             );
@@ -94,7 +117,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Database className="size-3.5 text-accent" aria-hidden="true" />
               Persistencia activa
             </div>
-            <p className="mt-1.5 text-[11px] leading-5 text-sidebar-muted">Lovable Cloud guarda catálogo, revisiones, cálculos y auditoría.</p>
+            <p className="mt-1.5 text-[11px] leading-5 text-sidebar-muted">
+              Lovable Cloud guarda catálogo, revisiones, cálculos y auditoría.
+            </p>
           </div>
         ) : null}
         <button
@@ -105,35 +130,73 @@ export function AppShell({ children }: { children: ReactNode }) {
           {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
           {!collapsed ? <span>Contraer navegación</span> : null}
         </button>
-        {!collapsed ? <p className="mt-3 px-2 text-[10px] leading-4 text-sidebar-muted">Herramienta de apoyo. No sustituye proyecto ni revisión de un técnico competente.</p> : null}
+        {!collapsed ? (
+          <p className="mt-3 px-2 text-[10px] leading-4 text-sidebar-muted">
+            Herramienta de apoyo. No sustituye proyecto ni revisión de un técnico competente.
+          </p>
+        ) : null}
       </div>
     </div>
   );
 
   return (
     <div className="min-h-screen" data-testid="app-shell" aria-busy={!hydrated}>
-      <aside className={`no-print fixed inset-y-0 left-0 z-40 hidden transition-[width] lg:block ${collapsed ? "w-[76px]" : "w-[252px]"}`}>{sidebar}</aside>
+      <aside
+        className={`no-print fixed inset-y-0 left-0 z-40 hidden transition-[width] lg:block ${collapsed ? "w-[76px]" : "w-[252px]"}`}
+      >
+        {sidebar}
+      </aside>
       {mobileOpen ? (
         <div className="no-print fixed inset-0 z-50 lg:hidden">
-          <button className="absolute inset-0 size-full bg-sidebar/70" onClick={() => setMobileOpen(false)} aria-label="Cerrar navegación" />
+          <button
+            className="absolute inset-0 size-full bg-sidebar/70"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Cerrar navegación"
+          />
           <aside className="relative h-full w-[286px] shadow-xl">{sidebar}</aside>
         </div>
       ) : null}
 
-      <div className={`min-h-screen transition-[padding] ${collapsed ? "lg:pl-[76px]" : "lg:pl-[252px]"}`}>
+      <div
+        className={`min-h-screen transition-[padding] ${collapsed ? "lg:pl-[76px]" : "lg:pl-[252px]"}`}
+      >
         <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-card/95 px-4 backdrop-blur md:px-6">
-          <button className="icon-button lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Abrir navegación"><Menu className="size-5" /></button>
+          <button
+            className="icon-button lg:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Abrir navegación"
+          >
+            <Menu className="size-5" />
+          </button>
           <div className="hidden min-w-0 md:block">
             <p className="truncate text-sm font-semibold">{current.label}</p>
-            <p className="font-mono text-[9px] tracking-wider text-muted-foreground uppercase">VerificaRacks / catálogo técnico</p>
+            <p className="font-mono text-[9px] tracking-wider text-muted-foreground uppercase">
+              VerificaRacks / catálogo técnico
+            </p>
           </div>
-          <form onSubmit={submitSearch} className="ml-auto flex w-full max-w-md items-center gap-2" role="search">
-            <label htmlFor="global-search" className="sr-only">Buscar en todo el catálogo</label>
+          <form
+            onSubmit={submitSearch}
+            className="ml-auto flex w-full max-w-md items-center gap-2"
+            role="search"
+          >
+            <label htmlFor="global-search" className="sr-only">
+              Buscar en todo el catálogo
+            </label>
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" aria-hidden="true" />
-              <input id="global-search" name="q" className="input-field h-9 pr-3 pl-9" placeholder="Fabricante, modelo, documento, referencia…" />
+              <Search
+                className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                id="global-search"
+                name="q"
+                className="input-field h-9 pr-3 pl-9"
+                placeholder="Fabricante, modelo, documento, referencia…"
+              />
             </div>
-            <button type="submit" className="button-secondary hidden sm:inline-flex">Buscar</button>
+            <button type="submit" className="button-secondary hidden sm:inline-flex">
+              Buscar
+            </button>
           </form>
           <span className="hidden shrink-0 items-center gap-2 rounded-full bg-success px-2.5 py-1 text-[10px] font-semibold text-success-foreground xl:flex">
             <span className="size-1.5 rounded-full bg-success-foreground" /> Cloud conectado

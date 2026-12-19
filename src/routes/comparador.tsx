@@ -10,7 +10,12 @@ const comparatorSearchSchema = z.object({ ids: z.string().array().default([]).ca
 export const Route = createFileRoute("/comparador")({
   validateSearch: comparatorSearchSchema,
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQueryOptions()),
-  head: () => ({ meta: appMeta("Comparador", "Comparación documental de cargas declaradas con unidad, alcance, configuración y condiciones equivalentes.") }),
+  head: () => ({
+    meta: appMeta(
+      "Comparador",
+      "Comparación documental de cargas declaradas con unidad, alcance, configuración y condiciones equivalentes.",
+    ),
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: ComparatorPage,
@@ -19,5 +24,7 @@ export const Route = createFileRoute("/comparador")({
 function ComparatorPage() {
   const { ids } = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <LoadComparator ids={ids} onChange={(next) => navigate({ to: ".", search: { ids: next } })} />;
+  return (
+    <LoadComparator ids={ids} onChange={(next) => navigate({ to: ".", search: { ids: next } })} />
+  );
 }

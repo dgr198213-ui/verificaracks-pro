@@ -1,10 +1,16 @@
 import { z } from "zod";
 
 // PostgreSQL accepts UUIDs without a version nibble; seeded demo IDs use that valid form.
-export const databaseIdSchema = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, "Identificador no válido");
+export const databaseIdSchema = z
+  .string()
+  .regex(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    "Identificador no válido",
+  );
 
 export type JsonRecord = Record<string, unknown>;
-export type SerializableValue = string | number | boolean | null | SerializableValue[] | { [key: string]: SerializableValue };
+export type SerializableValue =
+  string | number | boolean | null | SerializableValue[] | { [key: string]: SerializableValue };
 export type CatalogRecord = Record<string, SerializableValue> & { id: string };
 
 export type CatalogEntity =
@@ -38,7 +44,13 @@ export interface EntityConfig {
 }
 
 const manufacturerFields: EntityField[] = [
-  { key: "brand_name", label: "Marca", kind: "text", required: true, placeholder: "Nombre comercial" },
+  {
+    key: "brand_name",
+    label: "Marca",
+    kind: "text",
+    required: true,
+    placeholder: "Nombre comercial",
+  },
   { key: "legal_name", label: "Razón social", kind: "text" },
   { key: "country", label: "País", kind: "text" },
   { key: "website", label: "Sitio web", kind: "text", placeholder: "https://…" },
@@ -59,24 +71,55 @@ const manufacturerFields: EntityField[] = [
  */
 export const VERIFICATION_STATUSES = [
   { value: "pendiente", label: "Pendiente", description: "Faltan datos, contraste o revisión." },
-  { value: "en_revision", label: "En revisión", description: "Una persona competente lo está comprobando." },
-  { value: "documentado_no_validado", label: "Documentado, no validado", description: "Aparece en una fuente identificada, pero no se ha evaluado su aplicabilidad." },
-  { value: "verificado", label: "Verificado", description: "Comprobado por persona competente frente a fuente primaria y dentro de un alcance definido." },
-  { value: "contradictorio", label: "Contradictorio", description: "Existen fuentes incompatibles o discrepancias sin resolver." },
-  { value: "estimado", label: "Estimado", description: "Aproximado o calculado con hipótesis expresas; no equivale a capacidad autorizada." },
-  { value: "rechazado", label: "Rechazado", description: "Se ha determinado que el dato es erróneo o no aplicable." },
+  {
+    value: "en_revision",
+    label: "En revisión",
+    description: "Una persona competente lo está comprobando.",
+  },
+  {
+    value: "documentado_no_validado",
+    label: "Documentado, no validado",
+    description: "Aparece en una fuente identificada, pero no se ha evaluado su aplicabilidad.",
+  },
+  {
+    value: "verificado",
+    label: "Verificado",
+    description:
+      "Comprobado por persona competente frente a fuente primaria y dentro de un alcance definido.",
+  },
+  {
+    value: "contradictorio",
+    label: "Contradictorio",
+    description: "Existen fuentes incompatibles o discrepancias sin resolver.",
+  },
+  {
+    value: "estimado",
+    label: "Estimado",
+    description:
+      "Aproximado o calculado con hipótesis expresas; no equivale a capacidad autorizada.",
+  },
+  {
+    value: "rechazado",
+    label: "Rechazado",
+    description: "Se ha determinado que el dato es erróneo o no aplicable.",
+  },
 ] as const;
 
 export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number]["value"];
 
-export const VERIFICATION_STATUS_VALUES: readonly string[] = VERIFICATION_STATUSES.map((status) => status.value);
+export const VERIFICATION_STATUS_VALUES: readonly string[] = VERIFICATION_STATUSES.map(
+  (status) => status.value,
+);
 
 export function isVerifiedStatus(value: unknown): boolean {
   return value === "verificado";
 }
 
 export function verificationStatusLabel(value: string): string {
-  return VERIFICATION_STATUSES.find((status) => status.value === value)?.label ?? value.replaceAll("_", " ");
+  return (
+    VERIFICATION_STATUSES.find((status) => status.value === value)?.label ??
+    value.replaceAll("_", " ")
+  );
 }
 
 const statusField: EntityField = {
@@ -92,7 +135,8 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
   manufacturers: {
     title: "Fabricantes y proveedores",
     singular: "fabricante",
-    description: "Registros de empresas que operan en España, con su estado de verificación y procedencia.",
+    description:
+      "Registros de empresas que operan en España, con su estado de verificación y procedencia.",
     fields: manufacturerFields,
     columns: [
       { key: "brand_name", label: "Marca" },
@@ -127,10 +171,23 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
   manufacturer_systems: {
     title: "Modelos y series",
     singular: "sistema / modelo",
-    description: "Denominaciones comerciales vinculadas a un fabricante y una familia, sin trasladar datos entre marcas.",
+    description:
+      "Denominaciones comerciales vinculadas a un fabricante y una familia, sin trasladar datos entre marcas.",
     fields: [
-      { key: "manufacturer_id", label: "Fabricante", kind: "relation", relation: "manufacturers", required: true },
-      { key: "family_id", label: "Familia", kind: "relation", relation: "system_families", required: true },
+      {
+        key: "manufacturer_id",
+        label: "Fabricante",
+        kind: "relation",
+        relation: "manufacturers",
+        required: true,
+      },
+      {
+        key: "family_id",
+        label: "Familia",
+        kind: "relation",
+        relation: "system_families",
+        required: true,
+      },
       { key: "commercial_name", label: "Denominación comercial", kind: "text", required: true },
       { key: "model_series", label: "Modelo / serie", kind: "text" },
       {
@@ -153,17 +210,60 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
   components: {
     title: "Componentes",
     singular: "componente",
-    description: "Referencias, geometría y propiedades mecánicas con revisión y evidencia asociada.",
+    description:
+      "Referencias, geometría y propiedades mecánicas con revisión y evidencia asociada.",
     fields: [
-      { key: "manufacturer_id", label: "Fabricante", kind: "relation", relation: "manufacturers", required: true },
-      { key: "system_id", label: "Sistema / modelo", kind: "relation", relation: "manufacturer_systems" },
-      { key: "component_type", label: "Tipo", kind: "select", options: ["larguero", "montante", "conector", "placa_base", "anclaje", "arriostramiento", "otro"], required: true },
+      {
+        key: "manufacturer_id",
+        label: "Fabricante",
+        kind: "relation",
+        relation: "manufacturers",
+        required: true,
+      },
+      {
+        key: "system_id",
+        label: "Sistema / modelo",
+        kind: "relation",
+        relation: "manufacturer_systems",
+      },
+      {
+        key: "component_type",
+        label: "Tipo",
+        kind: "select",
+        options: [
+          "larguero",
+          "montante",
+          "conector",
+          "placa_base",
+          "anclaje",
+          "arriostramiento",
+          "otro",
+        ],
+        required: true,
+      },
       { key: "reference", label: "Referencia", kind: "text", required: true },
       { key: "revision", label: "Revisión", kind: "text", required: true },
-      { key: "geometry", label: "Geometría (JSON)", kind: "json", required: true, placeholder: '{"length_mm": 2700}' },
+      {
+        key: "geometry",
+        label: "Geometría (JSON)",
+        kind: "json",
+        required: true,
+        placeholder: '{"length_mm": 2700}',
+      },
       { key: "material", label: "Material", kind: "text" },
-      { key: "mechanical_properties", label: "Propiedades mecánicas (JSON)", kind: "json", required: true, placeholder: '{"iy_cm4": 95, "wel_cm3": 35}' },
-      { key: "source_id", label: "Fuente / evidencia", kind: "relation", relation: "evidence_sources" },
+      {
+        key: "mechanical_properties",
+        label: "Propiedades mecánicas (JSON)",
+        kind: "json",
+        required: true,
+        placeholder: '{"iy_cm4": 95, "wel_cm3": 35}',
+      },
+      {
+        key: "source_id",
+        label: "Fuente / evidencia",
+        kind: "relation",
+        relation: "evidence_sources",
+      },
       statusField,
     ],
     columns: [
@@ -178,18 +278,43 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
   technical_documents: {
     title: "Documentos técnicos",
     singular: "documento",
-    description: "Fuentes documentales, revisiones, páginas y condiciones de uso. Se puede registrar una URL o referencia de archivo.",
+    description:
+      "Fuentes documentales, revisiones, páginas y condiciones de uso. Se puede registrar una URL o referencia de archivo.",
     fields: [
       { key: "title", label: "Título", kind: "text", required: true },
-      { key: "document_type", label: "Tipo", kind: "select", options: ["catálogo", "tabla de cargas", "manual", "ensayo", "certificado", "documento de demostración", "otro"], required: true },
+      {
+        key: "document_type",
+        label: "Tipo",
+        kind: "select",
+        options: [
+          "catálogo",
+          "tabla de cargas",
+          "manual",
+          "ensayo",
+          "certificado",
+          "documento de demostración",
+          "otro",
+        ],
+        required: true,
+      },
       { key: "manufacturer_id", label: "Fabricante", kind: "relation", relation: "manufacturers" },
-      { key: "system_id", label: "Sistema / modelo", kind: "relation", relation: "manufacturer_systems" },
+      {
+        key: "system_id",
+        label: "Sistema / modelo",
+        kind: "relation",
+        relation: "manufacturer_systems",
+      },
       { key: "issuer", label: "Emisor", kind: "text", required: true },
       { key: "revision", label: "Revisión", kind: "text", required: true },
       { key: "document_date", label: "Fecha", kind: "date" },
       { key: "page_count", label: "N.º de páginas", kind: "number" },
       { key: "url", label: "URL", kind: "text", placeholder: "https://…" },
-      { key: "file_reference", label: "Referencia de archivo", kind: "text", help: "Ruta o identificador del archivo custodiado; no se sube el archivo en esta versión." },
+      {
+        key: "file_reference",
+        label: "Referencia de archivo",
+        kind: "text",
+        help: "Ruta o identificador del archivo custodiado; no se sube el archivo en esta versión.",
+      },
       { key: "rights_usage", label: "Derechos y condiciones de uso", kind: "textarea" },
       statusField,
     ],
@@ -205,14 +330,26 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
   evidence_sources: {
     title: "Fuentes y evidencias",
     singular: "evidencia",
-    description: "Trazabilidad primaria: referencia, página, revisión, condiciones de aplicación y verificador.",
+    description:
+      "Trazabilidad primaria: referencia, página, revisión, condiciones de aplicación y verificador.",
     fields: [
       { key: "reference", label: "Referencia documental", kind: "text", required: true },
-      { key: "origin_type", label: "Origen", kind: "select", options: ["fabricante", "ensayo", "norma", "documento comercial", "demostración", "otro"], required: true },
+      {
+        key: "origin_type",
+        label: "Origen",
+        kind: "select",
+        options: ["fabricante", "ensayo", "norma", "documento comercial", "demostración", "otro"],
+        required: true,
+      },
       { key: "document_id", label: "Documento", kind: "relation", relation: "technical_documents" },
       { key: "page", label: "Página / rango", kind: "text" },
       { key: "revision", label: "Revisión", kind: "text" },
-      { key: "application_conditions", label: "Condiciones de aplicación", kind: "textarea", required: true },
+      {
+        key: "application_conditions",
+        label: "Condiciones de aplicación",
+        kind: "textarea",
+        required: true,
+      },
       { key: "verifier", label: "Verificador", kind: "text" },
       { key: "verified_at", label: "Fecha de verificación", kind: "date" },
       statusField,
@@ -229,21 +366,90 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
   load_tables: {
     title: "Tablas de cargas declaradas",
     singular: "registro de carga",
-    description: "Valores declarados con unidad y alcance inequívocos. Nunca se presentan como cálculo independiente.",
+    description:
+      "Valores declarados con unidad y alcance inequívocos. Nunca se presentan como cálculo independiente.",
     fields: [
-      { key: "manufacturer_id", label: "Fabricante", kind: "relation", relation: "manufacturers", required: true },
-      { key: "system_id", label: "Sistema / modelo", kind: "relation", relation: "manufacturer_systems" },
+      {
+        key: "manufacturer_id",
+        label: "Fabricante",
+        kind: "relation",
+        relation: "manufacturers",
+        required: true,
+      },
+      {
+        key: "system_id",
+        label: "Sistema / modelo",
+        kind: "relation",
+        relation: "manufacturer_systems",
+      },
       { key: "declared_value", label: "Valor declarado", kind: "number", required: true },
-      { key: "capacity_unit", label: "Unidad", kind: "select", options: ["kg", "kg/nivel", "kg/vano", "kg/larguero", "kg/bastidor", "kg/canal", "kg/brazo", "kg/módulo", "kN", "kN/nivel", "kN/vano"], required: true },
-      { key: "scope", label: "Alcance", kind: "select", options: ["por palé", "por nivel", "por vano", "por larguero", "por bastidor", "por canal", "por brazo", "por módulo", "por instalación"], required: true },
-      { key: "configuration", label: "Configuración (JSON)", kind: "json", required: true, placeholder: '{"span_mm": 2700, "height_mm": 6000}' },
-      { key: "conditions", label: "Condiciones de aplicación (JSON)", kind: "json", required: true, placeholder: '{"distribution": "uniforme"}' },
-      { key: "document_id", label: "Documento fuente", kind: "relation", relation: "technical_documents" },
+      {
+        key: "capacity_unit",
+        label: "Unidad",
+        kind: "select",
+        options: [
+          "kg",
+          "kg/nivel",
+          "kg/vano",
+          "kg/larguero",
+          "kg/bastidor",
+          "kg/canal",
+          "kg/brazo",
+          "kg/módulo",
+          "kN",
+          "kN/nivel",
+          "kN/vano",
+        ],
+        required: true,
+      },
+      {
+        key: "scope",
+        label: "Alcance",
+        kind: "select",
+        options: [
+          "por palé",
+          "por nivel",
+          "por vano",
+          "por larguero",
+          "por bastidor",
+          "por canal",
+          "por brazo",
+          "por módulo",
+          "por instalación",
+        ],
+        required: true,
+      },
+      {
+        key: "configuration",
+        label: "Configuración (JSON)",
+        kind: "json",
+        required: true,
+        placeholder: '{"span_mm": 2700, "height_mm": 6000}',
+      },
+      {
+        key: "conditions",
+        label: "Condiciones de aplicación (JSON)",
+        kind: "json",
+        required: true,
+        placeholder: '{"distribution": "uniforme"}',
+      },
+      {
+        key: "document_id",
+        label: "Documento fuente",
+        kind: "relation",
+        relation: "technical_documents",
+      },
       { key: "source_id", label: "Evidencia", kind: "relation", relation: "evidence_sources" },
       { key: "revision", label: "Revisión", kind: "text", required: true },
       { key: "page", label: "Página", kind: "text" },
       { key: "source_date", label: "Fecha de fuente", kind: "date" },
-      { key: "data_kind", label: "Naturaleza del dato", kind: "select", options: ["comercial", "ensayo", "demostración"], required: true },
+      {
+        key: "data_kind",
+        label: "Naturaleza del dato",
+        kind: "select",
+        options: ["comercial", "ensayo", "demostración"],
+        required: true,
+      },
       statusField,
     ],
     columns: [
@@ -257,7 +463,11 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
   },
 };
 
-export const VERSIONED_ENTITIES: CatalogEntity[] = ["components", "technical_documents", "load_tables"];
+export const VERSIONED_ENTITIES: CatalogEntity[] = [
+  "components",
+  "technical_documents",
+  "load_tables",
+];
 
 export interface CatalogSnapshot {
   manufacturers: CatalogRecord[];
@@ -298,7 +508,9 @@ export function recordBoolean(record: CatalogRecord | undefined, key: string): b
 
 export function recordObject(record: CatalogRecord | undefined, key: string): JsonRecord {
   const value = record?.[key];
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as JsonRecord) : {};
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as JsonRecord)
+    : {};
 }
 
 export function relationLabel(records: CatalogRecord[] | undefined, id: string): string {

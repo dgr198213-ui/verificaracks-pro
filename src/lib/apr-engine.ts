@@ -93,7 +93,12 @@ function missingValue(value: number | null, label: string, target: string[]) {
   if (value === null) target.push(label);
 }
 
-function unavailable(code: string, name: string, missingData: string[], justification: string): AprCheck {
+function unavailable(
+  code: string,
+  name: string,
+  missingData: string[],
+  justification: string,
+): AprCheck {
   return {
     code,
     name,
@@ -118,48 +123,68 @@ export function calculateApr(input: AprInputs): AprResult {
   missingValue(input.palletsPerLevel, "Palés por nivel", commonMissing);
   missingValue(input.palletMassKg, "Masa bruta por palé (kg)", commonMissing);
 
-  const levelLoadKn = commonMissing.length === 0
-    ? ((input.palletsPerLevel ?? 0) * (input.palletMassKg ?? 0) * GRAVITY) / 1000
-    : null;
+  const levelLoadKn =
+    commonMissing.length === 0
+      ? ((input.palletsPerLevel ?? 0) * (input.palletMassKg ?? 0) * GRAVITY) / 1000
+      : null;
   const loadPerBeamKn = levelLoadKn === null ? null : levelLoadKn / 2;
-  const lineLoadKnPerM = loadPerBeamKn === null ? null : loadPerBeamKn / ((input.spanMm ?? 1) / 1000);
-  const maxMomentKnm = lineLoadKnPerM === null ? null : (lineLoadKnPerM * ((input.spanMm ?? 0) / 1000) ** 2) / 8;
-  const maxShearKn = lineLoadKnPerM === null ? null : (lineLoadKnPerM * ((input.spanMm ?? 0) / 1000)) / 2;
+  const lineLoadKnPerM =
+    loadPerBeamKn === null ? null : loadPerBeamKn / ((input.spanMm ?? 1) / 1000);
+  const maxMomentKnm =
+    lineLoadKnPerM === null ? null : (lineLoadKnPerM * ((input.spanMm ?? 0) / 1000) ** 2) / 8;
+  const maxShearKn =
+    lineLoadKnPerM === null ? null : (lineLoadKnPerM * ((input.spanMm ?? 0) / 1000)) / 2;
 
   const bendingMissing = [...commonMissing];
   missingValue(input.welCm3, "Módulo resistente elástico Wel (cm³)", bendingMissing);
   missingValue(input.fyMpa, "Límite elástico fy (MPa)", bendingMissing);
   missingValue(input.gammaM0, "Coeficiente parcial γM0 configurado", bendingMissing);
 
-  const bendingResistance = input.welCm3 !== null && input.fyMpa !== null && input.gammaM0 !== null
-    ? (input.welCm3 * input.fyMpa) / (1000 * input.gammaM0)
-    : null;
-  const bendingRatio = maxMomentKnm !== null && bendingResistance !== null ? maxMomentKnm / bendingResistance : null;
+  const bendingResistance =
+    input.welCm3 !== null && input.fyMpa !== null && input.gammaM0 !== null
+      ? (input.welCm3 * input.fyMpa) / (1000 * input.gammaM0)
+      : null;
+  const bendingRatio =
+    maxMomentKnm !== null && bendingResistance !== null ? maxMomentKnm / bendingResistance : null;
 
   const shearMissing = [...commonMissing];
   missingValue(input.avCm2, "Área a cortante Av (cm²)", shearMissing);
   missingValue(input.fyMpa, "Límite elástico fy (MPa)", shearMissing);
   missingValue(input.gammaM0, "Coeficiente parcial γM0 configurado", shearMissing);
-  const shearResistance = input.avCm2 !== null && input.fyMpa !== null && input.gammaM0 !== null
-    ? (input.avCm2 * input.fyMpa) / (Math.sqrt(3) * input.gammaM0 * 10)
-    : null;
-  const shearRatio = maxShearKn !== null && shearResistance !== null ? maxShearKn / shearResistance : null;
+  const shearResistance =
+    input.avCm2 !== null && input.fyMpa !== null && input.gammaM0 !== null
+      ? (input.avCm2 * input.fyMpa) / (Math.sqrt(3) * input.gammaM0 * 10)
+      : null;
+  const shearRatio =
+    maxShearKn !== null && shearResistance !== null ? maxShearKn / shearResistance : null;
 
   const deflectionMissing = [...commonMissing];
   missingValue(input.iyCm4, "Inercia Iy (cm⁴)", deflectionMissing);
   missingValue(input.eMpa, "Módulo elástico E (MPa)", deflectionMissing);
-  missingValue(input.deflectionDivisor, "Límite de flecha configurado (L/divisor)", deflectionMissing);
-  const deflectionMm = lineLoadKnPerM !== null && input.spanMm !== null && input.iyCm4 !== null && input.eMpa !== null
-    ? (5 * lineLoadKnPerM * input.spanMm ** 4) / (384 * input.eMpa * input.iyCm4 * 10000)
-    : null;
-  const deflectionLimitMm = input.spanMm !== null && input.deflectionDivisor !== null
-    ? input.spanMm / input.deflectionDivisor
-    : null;
-  const deflectionRatio = deflectionMm !== null && deflectionLimitMm !== null ? deflectionMm / deflectionLimitMm : null;
+  missingValue(
+    input.deflectionDivisor,
+    "Límite de flecha configurado (L/divisor)",
+    deflectionMissing,
+  );
+  const deflectionMm =
+    lineLoadKnPerM !== null && input.spanMm !== null && input.iyCm4 !== null && input.eMpa !== null
+      ? (5 * lineLoadKnPerM * input.spanMm ** 4) / (384 * input.eMpa * input.iyCm4 * 10000)
+      : null;
+  const deflectionLimitMm =
+    input.spanMm !== null && input.deflectionDivisor !== null
+      ? input.spanMm / input.deflectionDivisor
+      : null;
+  const deflectionRatio =
+    deflectionMm !== null && deflectionLimitMm !== null ? deflectionMm / deflectionLimitMm : null;
 
   const checks: AprCheck[] = [
     bendingMissing.length > 0 || bendingRatio === null
-      ? unavailable("APR-BEAM-BEND", "Larguero · flexión", bendingMissing, "No es posible calcular la resistencia a flexión del larguero.")
+      ? unavailable(
+          "APR-BEAM-BEND",
+          "Larguero · flexión",
+          bendingMissing,
+          "No es posible calcular la resistencia a flexión del larguero.",
+        )
       : {
           code: "APR-BEAM-BEND",
           name: "Larguero · flexión",
@@ -169,11 +194,17 @@ export function calculateApr(input: AprInputs): AprResult {
           unit: "kN·m",
           criterion: "MEd / MRd ≤ 1, con el γM0 introducido y sin implicar conformidad normativa.",
           status: ratioStatus(bendingRatio),
-          justification: "Viga biapoyada aislada con reparto igual entre dos largueros y carga uniformemente distribuida equivalente.",
+          justification:
+            "Viga biapoyada aislada con reparto igual entre dos largueros y carga uniformemente distribuida equivalente.",
           missingData: [],
         },
     shearMissing.length > 0 || shearRatio === null
-      ? unavailable("APR-BEAM-SHEAR", "Larguero · cortante", shearMissing, "No es posible calcular la resistencia a cortante del larguero.")
+      ? unavailable(
+          "APR-BEAM-SHEAR",
+          "Larguero · cortante",
+          shearMissing,
+          "No es posible calcular la resistencia a cortante del larguero.",
+        )
       : {
           code: "APR-BEAM-SHEAR",
           name: "Larguero · cortante",
@@ -183,11 +214,17 @@ export function calculateApr(input: AprInputs): AprResult {
           unit: "kN",
           criterion: "VEd / VRd ≤ 1; resistencia plástica a cortante con el γM0 introducido.",
           status: ratioStatus(shearRatio),
-          justification: "Cortante máximo en el apoyo de una viga biapoyada bajo carga uniforme equivalente.",
+          justification:
+            "Cortante máximo en el apoyo de una viga biapoyada bajo carga uniforme equivalente.",
           missingData: [],
         },
     deflectionMissing.length > 0 || deflectionRatio === null
-      ? unavailable("APR-BEAM-DEFL", "Larguero · flecha", deflectionMissing, "No es posible calcular o contrastar la flecha del larguero.")
+      ? unavailable(
+          "APR-BEAM-DEFL",
+          "Larguero · flecha",
+          deflectionMissing,
+          "No es posible calcular o contrastar la flecha del larguero.",
+        )
       : {
           code: "APR-BEAM-DEFL",
           name: "Larguero · flecha",
@@ -195,22 +232,32 @@ export function calculateApr(input: AprInputs): AprResult {
           resistance: deflectionLimitMm,
           ratio: deflectionRatio,
           unit: "mm",
-          criterion: "δ / δlím ≤ 1. El divisor L/divisor es una entrada del usuario, no un umbral normativo presumido.",
+          criterion:
+            "δ / δlím ≤ 1. El divisor L/divisor es una entrada del usuario, no un umbral normativo presumido.",
           status: ratioStatus(deflectionRatio),
-          justification: "Flecha elástica de viga biapoyada con carga uniforme; no incluye holguras, plastificación ni deformación de conectores.",
+          justification:
+            "Flecha elástica de viga biapoyada con carga uniforme; no incluye holguras, plastificación ni deformación de conectores.",
           missingData: [],
         },
   ];
 
   const connectionMissing: string[] = [];
-  if (input.connectionResistanceKn === null) connectionMissing.push("Resistencia de la conexión larguero-montante (kN)");
+  if (input.connectionResistanceKn === null)
+    connectionMissing.push("Resistencia de la conexión larguero-montante (kN)");
   if (!input.connectionSourceId) connectionMissing.push("Evidencia estructurada de la conexión");
-  if (!input.connectionSource.trim()) connectionMissing.push("Fuente primaria, revisión y página de la conexión");
-  if (!input.connectionDataVerified) connectionMissing.push("Verificación documental de los datos de conexión");
+  if (!input.connectionSource.trim())
+    connectionMissing.push("Fuente primaria, revisión y página de la conexión");
+  if (!input.connectionDataVerified)
+    connectionMissing.push("Verificación documental de los datos de conexión");
   if (maxShearKn === null) connectionMissing.push(...commonMissing);
   checks.push(
     connectionMissing.length > 0 || maxShearKn === null
-      ? unavailable("APR-CONNECTION", "Conexión larguero-montante", [...new Set(connectionMissing)], "No se calcula la conexión sin resistencia trazable y verificada.")
+      ? unavailable(
+          "APR-CONNECTION",
+          "Conexión larguero-montante",
+          [...new Set(connectionMissing)],
+          "No se calcula la conexión sin resistencia trazable y verificada.",
+        )
       : {
           code: "APR-CONNECTION",
           name: "Conexión larguero-montante",
@@ -218,7 +265,8 @@ export function calculateApr(input: AprInputs): AprResult {
           resistance: input.connectionResistanceKn,
           ratio: maxShearKn / (input.connectionResistanceKn ?? 1),
           unit: "kN",
-          criterion: "Demanda de reacción / resistencia documentada ≤ 1; solo con evidencia verificada en servidor.",
+          criterion:
+            "Demanda de reacción / resistencia documentada ≤ 1; solo con evidencia verificada en servidor.",
           status: ratioStatus(maxShearKn / (input.connectionResistanceKn ?? 1)),
           justification: `Fuente declarada: ${input.connectionSource}. No incluye comprobación de soldaduras, tornillos ni montante salvo que la fuente los cubra.`,
           missingData: [],
@@ -229,13 +277,24 @@ export function calculateApr(input: AprInputs): AprResult {
     unavailable(
       "APR-UPRIGHT",
       "Montantes y bastidor · estabilidad",
-      ["Geometría efectiva y propiedades del perfil de montante", "Longitudes y coeficientes de pandeo justificados", "Condiciones de apoyo y arriostramiento", "Acciones horizontales, imperfecciones y esbeltez", "Modelo resistente global del bastidor"],
+      [
+        "Geometría efectiva y propiedades del perfil de montante",
+        "Longitudes y coeficientes de pandeo justificados",
+        "Condiciones de apoyo y arriostramiento",
+        "Acciones horizontales, imperfecciones y esbeltez",
+        "Modelo resistente global del bastidor",
+      ],
       "El módulo preliminar no declara capacidad global de bastidor ni aplica una fórmula simplificada de estabilidad.",
     ),
     unavailable(
       "APR-BASE",
       "Placa base, anclajes y losa",
-      ["Geometría y material de placa base", "Tipo, geometría y resistencia trazable de anclajes", "Resistencia, espesor y armado de la losa", "Distancias a bordes y acciones de instalación"],
+      [
+        "Geometría y material de placa base",
+        "Tipo, geometría y resistencia trazable de anclajes",
+        "Resistencia, espesor y armado de la losa",
+        "Distancias a bordes y acciones de instalación",
+      ],
       "No se evalúan placas, anclajes o losa sin sus datos específicos y condiciones de instalación.",
     ),
   );
@@ -279,7 +338,11 @@ export function calculateApr(input: AprInputs): AprResult {
       "Resultado preliminar de elementos aislados: no es una capacidad admisible global ni una validación profesional.",
       "No se afirma certificación ni cumplimiento normativo. Contrastar hipótesis y ecuaciones con la documentación aplicable.",
       "Las capacidades declaradas por fabricante se muestran en un plano independiente y no se mezclan con estos resultados.",
-      ...(!input.beamDataVerified ? ["Las propiedades del larguero no tienen una evidencia verificada vinculada; cualquier contraste sigue siendo preliminar y no acredita el dato de entrada."] : []),
+      ...(!input.beamDataVerified
+        ? [
+            "Las propiedades del larguero no tienen una evidencia verificada vinculada; cualquier contraste sigue siendo preliminar y no acredita el dato de entrada.",
+          ]
+        : []),
       "Herramienta de apoyo: no sustituye proyecto, documentación del fabricante ni revisión de un técnico competente.",
     ],
     units: {

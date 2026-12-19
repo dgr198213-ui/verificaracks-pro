@@ -45,7 +45,10 @@ const emptyInput: AprInputs = {
 
 describe("motor APR preliminar", () => {
   it("acepta identificadores PostgreSQL existentes aunque no indiquen versión UUID", () => {
-    const parsed = aprInputSchema.parse({ ...emptyInput, manufacturerId: "10000000-0000-0000-0000-0000000000d1" });
+    const parsed = aprInputSchema.parse({
+      ...emptyInput,
+      manufacturerId: "10000000-0000-0000-0000-0000000000d1",
+    });
 
     expect(parsed.manufacturerId).toBe("10000000-0000-0000-0000-0000000000d1");
   });
@@ -56,9 +59,13 @@ describe("motor APR preliminar", () => {
     expect(result.overallStatus).toBe("INCOMPLETO / NO EVALUABLE");
     expect(result.globalCapacity).toBeNull();
     expect(result.summary.levelLoadKn).toBeNull();
-    expect(result.checks.find((check) => check.code === "APR-BEAM-BEND")?.status).toBe("no_evaluable");
+    expect(result.checks.find((check) => check.code === "APR-BEAM-BEND")?.status).toBe(
+      "no_evaluable",
+    );
     expect(result.checks.find((check) => check.code === "APR-BEAM-BEND")?.ratio).toBeNull();
-    expect(result.checks.find((check) => check.code === "APR-UPRIGHT")?.status).toBe("no_evaluable");
+    expect(result.checks.find((check) => check.code === "APR-UPRIGHT")?.status).toBe(
+      "no_evaluable",
+    );
     expect(result.checks.find((check) => check.code === "APR-BASE")?.status).toBe("no_evaluable");
   });
 
@@ -77,12 +84,12 @@ describe("motor APR preliminar", () => {
       deflectionDivisor: 200,
     });
 
-    const expectedLevelLoad = 2 * 500 * 9.81 / 1000;
+    const expectedLevelLoad = (2 * 500 * 9.81) / 1000;
     const expectedLineLoad = expectedLevelLoad / (2 * 2.7);
-    const expectedMoment = expectedLineLoad * 2.7 ** 2 / 8;
-    const expectedShear = expectedLineLoad * 2.7 / 2;
-    const expectedBendingResistance = 35 * 235 / (1000 * 1.05);
-    const expectedDeflection = 5 * expectedLineLoad * 2700 ** 4 / (384 * 210000 * 95 * 10000);
+    const expectedMoment = (expectedLineLoad * 2.7 ** 2) / 8;
+    const expectedShear = (expectedLineLoad * 2.7) / 2;
+    const expectedBendingResistance = (35 * 235) / (1000 * 1.05);
+    const expectedDeflection = (5 * expectedLineLoad * 2700 ** 4) / (384 * 210000 * 95 * 10000);
 
     expect(result.summary.levelLoadKn).toBeCloseTo(expectedLevelLoad, 10);
     expect(result.summary.lineLoadKnPerM).toBeCloseTo(expectedLineLoad, 10);
@@ -90,8 +97,13 @@ describe("motor APR preliminar", () => {
     expect(result.summary.maxShearKn).toBeCloseTo(expectedShear, 10);
     expect(result.summary.deflectionMm).toBeCloseTo(expectedDeflection, 10);
     expect(result.summary.deflectionLimitMm).toBe(13.5);
-    expect(result.checks.find((check) => check.code === "APR-BEAM-BEND")?.resistance).toBeCloseTo(expectedBendingResistance, 10);
-    expect(result.checks.find((check) => check.code === "APR-BEAM-BEND")?.status).toBe("cumple_preliminar");
+    expect(result.checks.find((check) => check.code === "APR-BEAM-BEND")?.resistance).toBeCloseTo(
+      expectedBendingResistance,
+      10,
+    );
+    expect(result.checks.find((check) => check.code === "APR-BEAM-BEND")?.status).toBe(
+      "cumple_preliminar",
+    );
     expect(result.overallStatus).toBe("INCOMPLETO / NO EVALUABLE");
   });
 

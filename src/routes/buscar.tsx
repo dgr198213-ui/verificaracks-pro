@@ -11,7 +11,12 @@ export const Route = createFileRoute("/buscar")({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => ({ q: search.q }),
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQueryOptions()),
-  head: () => ({ meta: appMeta("Búsqueda", "Búsqueda unificada de fabricantes, modelos, componentes, documentos y cargas declaradas.") }),
+  head: () => ({
+    meta: appMeta(
+      "Búsqueda",
+      "Búsqueda unificada de fabricantes, modelos, componentes, documentos y cargas declaradas.",
+    ),
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: SearchPage,
@@ -20,5 +25,11 @@ export const Route = createFileRoute("/buscar")({
 function SearchPage() {
   const { q } = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <GlobalSearch key={q} query={q} onNavigate={(query) => navigate({ to: "/buscar", search: { q: query } })} />;
+  return (
+    <GlobalSearch
+      key={q}
+      query={q}
+      onNavigate={(query) => navigate({ to: "/buscar", search: { q: query } })}
+    />
+  );
 }

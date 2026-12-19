@@ -6,10 +6,14 @@ export function isCurrentRevision(row: CatalogRecord, rows: CatalogRecord[]): bo
 }
 
 export function haveSameLoadBasis(first: CatalogRecord, second: CatalogRecord): boolean {
-  return recordText(first, "capacity_unit") === recordText(second, "capacity_unit")
-    && recordText(first, "scope") === recordText(second, "scope")
-    && canonicalJson(recordObject(first, "configuration")) === canonicalJson(recordObject(second, "configuration"))
-    && canonicalJson(recordObject(first, "conditions")) === canonicalJson(recordObject(second, "conditions"));
+  return (
+    recordText(first, "capacity_unit") === recordText(second, "capacity_unit") &&
+    recordText(first, "scope") === recordText(second, "scope") &&
+    canonicalJson(recordObject(first, "configuration")) ===
+      canonicalJson(recordObject(second, "configuration")) &&
+    canonicalJson(recordObject(first, "conditions")) ===
+      canonicalJson(recordObject(second, "conditions"))
+  );
 }
 
 export function loadBasis(row: CatalogRecord) {

@@ -1,9 +1,11 @@
 # Guía de trabajo — VerificaRacks Pro
 
 ## Objetivo
+
 Herramienta interna y sencilla para consultar fabricantes y calcular/consultar cargas admisibles de sistemas de almacenamiento a partir de documentación técnica verificable.
 
 ## Reglas técnicas
+
 - Mantener la interfaz simple, progresiva y orientada a tareas de oficina.
 - Separar motores de cálculo por familia y versionar cada motor en cada ejecución.
 - No inventar ni completar capacidades, geometrías, materiales o propiedades por analogía.
@@ -17,4 +19,5 @@ Herramienta interna y sencilla para consultar fabricantes y calcular/consultar c
 - Verificar build, tests y lint antes de declarar una versión estable.
 
 ## Contexto de migración
+
 El código inicial procede de Lovable commit `3e058bcf85ebff5fcc4feff67b42c4ba59aa1582`. La migración preserva una línea base incompleta; no implica que la aplicación sea segura o esté lista para producción.

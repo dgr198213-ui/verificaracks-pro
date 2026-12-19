@@ -7,7 +7,12 @@ import { RouteError, RouteNotFound } from "../components/ui-kit";
 export const Route = createFileRoute("/sistemas")({
   validateSearch: catalogSearchSchema,
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQueryOptions()),
-  head: () => ({ meta: appMeta("Sistemas", "Familias de sistemas de almacenamiento y sus adaptadores de cálculo.") }),
+  head: () => ({
+    meta: appMeta(
+      "Sistemas",
+      "Familias de sistemas de almacenamiento y sus adaptadores de cálculo.",
+    ),
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: SystemsPage,
@@ -16,6 +21,7 @@ export const Route = createFileRoute("/sistemas")({
 function SystemsPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const onSearch = (patch: Partial<CatalogSearch>) => navigate({ to: ".", search: (previous) => ({ ...previous, ...patch }) });
+  const onSearch = (patch: Partial<CatalogSearch>) =>
+    navigate({ to: ".", search: (previous) => ({ ...previous, ...patch }) });
   return <CatalogPage entity="system_families" search={search} onSearch={onSearch} />;
 }
