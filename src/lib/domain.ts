@@ -20,7 +20,8 @@ export type CatalogEntity =
   | "components"
   | "technical_documents"
   | "evidence_sources"
-  | "load_tables";
+  | "load_tables"
+  | "data_conflicts";
 
 export type FieldKind = "text" | "textarea" | "number" | "date" | "json" | "select" | "relation";
 
@@ -121,6 +122,31 @@ export function verificationStatusLabel(value: string): string {
     value.replaceAll("_", " ")
   );
 }
+
+/** Estados documentales (GSA Knowledge v1.0, documento 04). Independientes del estado de fiabilidad. */
+export const DOCUMENT_STATUSES = [
+  { value: "pendiente_revision", label: "Pendiente de revisión" },
+  { value: "original_conservado", label: "Original conservado" },
+  { value: "copia_de_trabajo", label: "Copia de trabajo" },
+  { value: "derivado", label: "Derivado" },
+  { value: "sustituido", label: "Sustituido" },
+  { value: "duplicado_confirmado", label: "Duplicado confirmado" },
+] as const;
+
+export const DOCUMENT_STATUS_VALUES: readonly string[] = DOCUMENT_STATUSES.map(
+  (status) => status.value,
+);
+
+/** Estados de una contradicción entre fuentes. Una contradicción abierta mantiene visibles ambos valores. */
+export const CONFLICT_STATUSES = [
+  { value: "abierta", label: "Abierta" },
+  { value: "en_analisis", label: "En análisis" },
+  { value: "resuelta", label: "Resuelta" },
+] as const;
+
+export const CONFLICT_STATUS_VALUES: readonly string[] = CONFLICT_STATUSES.map(
+  (status) => status.value,
+);
 
 const statusField: EntityField = {
   key: "verification_status",
@@ -315,6 +341,26 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
         kind: "text",
         help: "Ruta o identificador del archivo custodiado; no se sube el archivo en esta versión.",
       },
+      {
+        key: "master_location",
+        label: "Ubicación maestra",
+        kind: "text",
+        help: "Carpeta o sistema donde se conserva el original. El original no se mueve, renombra ni convierte.",
+      },
+      {
+        key: "sha256",
+        label: "Hash SHA-256",
+        kind: "text",
+        placeholder: "64 caracteres hexadecimales",
+        help: "Se obtiene con «sha256sum archivo.pdf». Identifica el contenido exacto del documento y es obligatorio para marcarlo como verificado.",
+      },
+      {
+        key: "document_status",
+        label: "Estado documental",
+        kind: "select",
+        options: [...DOCUMENT_STATUS_VALUES],
+        help: "Situación del archivo (original, copia, sustituido…). No equivale al estado de fiabilidad.",
+      },
       { key: "rights_usage", label: "Derechos y condiciones de uso", kind: "textarea" },
       statusField,
     ],
@@ -324,6 +370,7 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
       { key: "manufacturer_id", label: "Fabricante" },
       { key: "revision", label: "Revisión" },
       { key: "document_date", label: "Fecha" },
+      { key: "document_status", label: "Estado documental" },
       { key: "verification_status", label: "Estado" },
     ],
   },
@@ -461,6 +508,58 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
       { key: "verification_status", label: "Estado" },
     ],
   },
+  data_conflicts: {
+    title: "Contradicciones entre fuentes",
+    singular: "contradicción",
+    description:
+      "Datos con valores incompatibles según dos fuentes. Se conservan ambos valores visibles hasta que una persona competente la resuelva; nunca se elige uno por defecto.",
+    fields: [
+      {
+        key: "subject",
+        label: "Dato en conflicto",
+        kind: "text",
+        required: true,
+        placeholder: "Ej.: tolerancia de verticalidad, clase 300A",
+      },
+      {
+        key: "source_a_id",
+        label: "Fuente A",
+        kind: "relation",
+        relation: "evidence_sources",
+        required: true,
+      },
+      { key: "value_a", label: "Valor según la fuente A", kind: "text", required: true },
+      {
+        key: "source_b_id",
+        label: "Fuente B",
+        kind: "relation",
+        relation: "evidence_sources",
+        required: true,
+      },
+      { key: "value_b", label: "Valor según la fuente B", kind: "text", required: true },
+      {
+        key: "conflict_status",
+        label: "Estado de la contradicción",
+        kind: "select",
+        options: [...CONFLICT_STATUS_VALUES],
+        required: true,
+      },
+      {
+        key: "resolution",
+        label: "Resolución",
+        kind: "textarea",
+        help: "Obligatoria al marcarla como resuelta: qué valor prevalece y por qué.",
+      },
+      { key: "resolved_by", label: "Resuelta por", kind: "text" },
+      { key: "resolved_at", label: "Fecha de resolución", kind: "date" },
+    ],
+    columns: [
+      { key: "subject", label: "Dato" },
+      { key: "value_a", label: "Valor A" },
+      { key: "value_b", label: "Valor B" },
+      { key: "conflict_status", label: "Estado" },
+    ],
+  },
 };
 
 export const VERSIONED_ENTITIES: CatalogEntity[] = [
@@ -477,6 +576,7 @@ export interface CatalogSnapshot {
   technical_documents: CatalogRecord[];
   evidence_sources: CatalogRecord[];
   load_tables: CatalogRecord[];
+  data_conflicts: CatalogRecord[];
   configurations: CatalogRecord[];
   calculation_runs: CatalogRecord[];
   calculation_checks: CatalogRecord[];

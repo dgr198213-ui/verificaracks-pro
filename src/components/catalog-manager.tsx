@@ -550,22 +550,26 @@ export function CatalogManager({
                 </option>
               ))}
             </select>
-            <label className="sr-only" htmlFor={`filter-status-${entity}`}>
-              Filtrar por estado
-            </label>
-            <select
-              id={`filter-status-${entity}`}
-              className="input-field h-9"
-              value={search.status}
-              onChange={(event) => onSearch({ status: event.target.value })}
-            >
-              <option value="">Todos los estados</option>
-              {[...VERIFICATION_STATUS_VALUES, "descatalogado"].map((status) => (
-                <option key={status} value={status}>
-                  {verificationStatusLabel(status)}
-                </option>
-              ))}
-            </select>
+            {entity !== "data_conflicts" ? (
+              <>
+                <label className="sr-only" htmlFor={`filter-status-${entity}`}>
+                  Filtrar por estado
+                </label>
+                <select
+                  id={`filter-status-${entity}`}
+                  className="input-field h-9"
+                  value={search.status}
+                  onChange={(event) => onSearch({ status: event.target.value })}
+                >
+                  <option value="">Todos los estados</option>
+                  {[...VERIFICATION_STATUS_VALUES, "descatalogado"].map((status) => (
+                    <option key={status} value={status}>
+                      {verificationStatusLabel(status)}
+                    </option>
+                  ))}
+                </select>
+              </>
+            ) : null}
             {hasFilters ? (
               <button
                 className="button-ghost"

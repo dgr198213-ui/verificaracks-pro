@@ -19,6 +19,7 @@ describe("App routing", () => {
     "/biblioteca",
     "/trazabilidad",
     "/alcance",
+    "/contradicciones",
   ])("matches a page for %s instead of falling back to not found", (path) => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 

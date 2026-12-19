@@ -30,6 +30,7 @@ const navigation = [
   { path: "/comparador", label: "Comparador", icon: GitCompareArrows },
   { path: "/biblioteca", label: "Biblioteca técnica", icon: LibraryBig },
   { path: "/trazabilidad", label: "Trazabilidad", icon: History },
+  { path: "/contradicciones", label: "Contradicciones", icon: GitCompareArrows },
   { path: "/alcance", label: "Alcance normativo", icon: ListChecks },
 ] as const;
 
