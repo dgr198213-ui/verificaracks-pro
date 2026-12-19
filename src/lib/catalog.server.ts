@@ -11,11 +11,12 @@ import {
 } from "./domain";
 
 type CatalogClient = typeof supabaseAdmin;
+type CatalogTable = Parameters<CatalogClient["from"]>[0];
 
 async function fetchTable(client: CatalogClient, table: string): Promise<CatalogRecord[]> {
-  const { data, error } = await client.from(table).select("*").order("created_at", { ascending: false }).limit(5000);
+  const { data, error } = await client.from(table as CatalogTable).select("*").order("created_at", { ascending: false }).limit(5000);
   if (error) throw new Error(`No se pudo consultar ${table}: ${error.message}`);
-  return (data ?? []) as CatalogRecord[];
+  return (data ?? []) as unknown as CatalogRecord[];
 }
 
 export async function fetchCatalogSnapshot(): Promise<CatalogSnapshot> {
@@ -126,7 +127,7 @@ async function validateVerification(client: CatalogClient, entity: CatalogEntity
     if (entity === "load_tables" && (!payload["document_id"] || !payload["page"] || !payload["source_date"])) {
       throw new Error("Una carga verificada necesita documento, página y fecha de fuente.");
     }
-    const { data, error } = await client.from("evidence_sources").select("*").eq("id", payload["source_id"]).maybeSingle();
+    const { data, error } = await client.from("evidence_sources").select("*").eq("id", String(payload["source_id"])).maybeSingle();
     if (error || !data) throw new Error("La evidencia indicada no existe.");
     if (data.verification_status !== "verificado" || !data.verifier || !data.page || !data.revision) {
       throw new Error("La evidencia debe estar verificada e incluir verificador, página y revisión.");
@@ -152,8 +153,8 @@ export async function saveRecord(entityName: string, id: string | undefined, val
   if (entity !== "evidence_sources") payload["updated_at"] = new Date().toISOString();
 
   const query = id && !versioned
-    ? client.from(entity).update(payload).eq("id", id)
-    : client.from(entity).insert(payload);
+    ? client.from(entity).update(payload as never).eq("id", id)
+    : client.from(entity).insert(payload as never);
   const { data, error } = await query.select("*").single();
   if (error) throw new Error(`No se pudo guardar el registro: ${error.message}`);
   return { record: data as CatalogRecord, versionedCopy: Boolean(id && versioned) };

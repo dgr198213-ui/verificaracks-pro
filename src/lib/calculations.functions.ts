@@ -3,6 +3,7 @@ import { z } from "zod";
 import { APR_ENGINE, APR_ENGINE_VERSION, aprInputSchema, calculateApr, type AprInputs } from "./apr-engine";
 import { databaseIdSchema } from "./domain";
 import { requireUnlocked } from "./gate.server";
+import type { Json } from "@/integrations/supabase/types";
 
 async function calculationClient() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -183,10 +184,11 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
       engine: APR_ENGINE,
       engine_version: APR_ENGINE_VERSION,
       inputs: prepared,
-      results: result,
+      // El resultado del motor es serializable; las columnas jsonb se tipan como Json.
+      results: result as unknown as NonNullable<Json>,
       units: result.units,
       warnings: result.warnings,
-      sources,
+      sources: sources as unknown as NonNullable<Json>,
       overall_status: result.overallStatus,
       run_by: prepared.runBy,
     }).select("*").single();

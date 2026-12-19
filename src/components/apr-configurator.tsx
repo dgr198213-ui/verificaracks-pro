@@ -386,10 +386,12 @@ export function SavedCalculation({ id }: { id: string }) {
   if (!data) {
     return <EmptyState title="Cálculo no encontrado" description="La ejecución indicada no existe o ya no está disponible." action={<Link to="/configurador" search={{ run: "" }} className="button-primary"><ArrowLeft className="size-4" />Volver al configurador</Link>} />;
   }
-  const { run, configuration } = data;
-  const result = run.results as AprResult;
-  const inputs = run.inputs as AprInputs;
-  const sources = Array.isArray(run.sources) ? run.sources as CatalogRecord[] : [];
+  // Las filas de Supabase llegan con columnas jsonb tipadas como Json; aquí se leen como registros del catálogo.
+  const run = data.run as unknown as CatalogRecord;
+  const configuration = (data.configuration ?? undefined) as unknown as CatalogRecord | undefined;
+  const result = run["results"] as unknown as AprResult;
+  const inputs = run["inputs"] as unknown as AprInputs;
+  const sources = Array.isArray(run["sources"]) ? (run["sources"] as unknown as CatalogRecord[]) : [];
   const manufacturerId = recordText(configuration, "manufacturer_id");
   const systemId = recordText(configuration, "system_id");
   const manufacturer = relationLabel(snapshot.manufacturers, manufacturerId);
