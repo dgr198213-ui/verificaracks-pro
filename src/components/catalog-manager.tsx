@@ -4,12 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { Download, FileJson, FileSpreadsheet, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import {
   ENTITY_CONFIG,
+  VERIFICATION_STATUS_VALUES,
   VERSIONED_ENTITIES,
   recordBoolean,
   recordNumber,
   recordObject,
   recordText,
   relationLabel,
+  verificationStatusLabel,
   type CatalogEntity,
   type CatalogRecord,
   type CatalogSearch,
@@ -272,7 +274,7 @@ export function CatalogManager({ entity, rows, snapshot, search, onSearch, compa
             <label className="sr-only" htmlFor={`filter-status-${entity}`}>Filtrar por estado</label>
             <select id={`filter-status-${entity}`} className="input-field h-9" value={search.status} onChange={(event) => onSearch({ status: event.target.value })}>
               <option value="">Todos los estados</option>
-              {["pendiente", "en_revision", "verificado", "rechazado", "descatalogado"].map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+              {[...VERIFICATION_STATUS_VALUES, "descatalogado"].map((status) => <option key={status} value={status}>{verificationStatusLabel(status)}</option>)}
             </select>
             {hasFilters ? <button className="button-ghost" onClick={() => onSearch({ q: "", status: "", manufacturer: "", family: "" })}><X className="size-4" />Limpiar</button> : null}
           </div>

@@ -53,11 +53,38 @@ const manufacturerFields: EntityField[] = [
   { key: "notes", label: "Notas", kind: "textarea" },
 ];
 
+/**
+ * Vocabulario único de estados de fiabilidad (alineado con GSA Knowledge v1.0, documento 05).
+ * Solo "verificado" cuenta como dato verificado: el resto nunca puede presentarse como capacidad autorizada.
+ */
+export const VERIFICATION_STATUSES = [
+  { value: "pendiente", label: "Pendiente", description: "Faltan datos, contraste o revisión." },
+  { value: "en_revision", label: "En revisión", description: "Una persona competente lo está comprobando." },
+  { value: "documentado_no_validado", label: "Documentado, no validado", description: "Aparece en una fuente identificada, pero no se ha evaluado su aplicabilidad." },
+  { value: "verificado", label: "Verificado", description: "Comprobado por persona competente frente a fuente primaria y dentro de un alcance definido." },
+  { value: "contradictorio", label: "Contradictorio", description: "Existen fuentes incompatibles o discrepancias sin resolver." },
+  { value: "estimado", label: "Estimado", description: "Aproximado o calculado con hipótesis expresas; no equivale a capacidad autorizada." },
+  { value: "rechazado", label: "Rechazado", description: "Se ha determinado que el dato es erróneo o no aplicable." },
+] as const;
+
+export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number]["value"];
+
+export const VERIFICATION_STATUS_VALUES: readonly string[] = VERIFICATION_STATUSES.map((status) => status.value);
+
+export function isVerifiedStatus(value: unknown): boolean {
+  return value === "verificado";
+}
+
+export function verificationStatusLabel(value: string): string {
+  return VERIFICATION_STATUSES.find((status) => status.value === value)?.label ?? value.replaceAll("_", " ");
+}
+
 const statusField: EntityField = {
   key: "verification_status",
-  label: "Estado documental",
+  label: "Estado de fiabilidad",
   kind: "select",
-  options: ["pendiente", "en_revision", "verificado", "rechazado"],
+  options: [...VERIFICATION_STATUS_VALUES],
+  help: "Solo «verificado» se considera dato verificado. «Contradictorio» y «estimado» nunca se presentan como capacidad autorizada.",
   required: true,
 };
 

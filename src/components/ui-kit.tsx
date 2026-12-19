@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { AlertCircle, ArrowLeft, Check, Clock3, FlaskConical, Info, XCircle } from "lucide-react";
+import { AlertCircle, ArrowLeft, Check, Clock3, FlaskConical, GitCompareArrows, Info, XCircle } from "lucide-react";
+import { verificationStatusLabel } from "../lib/domain";
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 
 export function PageHeader({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description: string; actions?: ReactNode }) {
@@ -18,16 +19,16 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow: 
 export function StatusBadge({ status }: { status: string }) {
   const normalized = status.toLowerCase();
   const isVerified = normalized === "verificado" || normalized === "cumple_preliminar";
-  const isFailure = normalized === "rechazado" || normalized === "no_cumple_preliminar";
-  const isInfo = normalized === "en_revision";
-  const Icon = isVerified ? Check : isFailure ? XCircle : isInfo ? Info : Clock3;
+  const isFailure = normalized === "rechazado" || normalized === "no_cumple_preliminar" || normalized === "contradictorio";
+  const isInfo = normalized === "en_revision" || normalized === "documentado_no_validado";
+  const Icon = isVerified ? Check : normalized === "contradictorio" ? GitCompareArrows : isFailure ? XCircle : isInfo ? Info : Clock3;
   const label = normalized === "cumple_preliminar"
     ? "Cumple · preliminar"
     : normalized === "no_cumple_preliminar"
       ? "No cumple · preliminar"
       : normalized === "no_evaluable"
         ? "No evaluable"
-        : normalized.replaceAll("_", " ") || "pendiente";
+        : verificationStatusLabel(normalized) || "Pendiente";
   return (
     <span className={`status-badge ${isVerified ? "bg-success text-success-foreground" : isFailure ? "bg-destructive text-destructive-foreground" : isInfo ? "bg-info text-info-foreground" : "bg-warning text-warning-foreground"}`}>
       <Icon className="size-3" aria-hidden="true" />
