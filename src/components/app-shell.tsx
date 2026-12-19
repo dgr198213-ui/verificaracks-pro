@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LibraryBig,
   ListChecks,
+  ClipboardList,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -30,6 +31,7 @@ const navigation = [
   { path: "/comparador", label: "Comparador", icon: GitCompareArrows },
   { path: "/biblioteca", label: "Biblioteca técnica", icon: LibraryBig },
   { path: "/trazabilidad", label: "Trazabilidad", icon: History },
+  { path: "/cargas-previstas", label: "Peso previsto", icon: ClipboardList },
   { path: "/contradicciones", label: "Contradicciones", icon: GitCompareArrows },
   { path: "/alcance", label: "Alcance normativo", icon: ListChecks },
 ] as const;
