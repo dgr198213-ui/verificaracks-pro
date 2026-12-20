@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { APR_FORM_STEPS, firstAprStepWithErrors, readAprForm, validateAprForm } from "../lib/apr-form";
+import {
+  APR_FORM_STEPS,
+  firstAprStepWithErrors,
+  readAprForm,
+  validateAprForm,
+} from "../lib/apr-form";
 
 function formWith(values: Record<string, string>): FormData {
   const form = new FormData();
@@ -18,7 +23,11 @@ describe("formulario APR progresivo", () => {
   });
 
   it("rechaza niveles no enteros y localiza el paso de geometría", () => {
-    const form = formWith({ configurationName: "Configuración válida", runBy: "Responsable", levels: "1.5" });
+    const form = formWith({
+      configurationName: "Configuración válida",
+      runBy: "Responsable",
+      levels: "1.5",
+    });
     const result = validateAprForm(form, APR_FORM_STEPS[1]?.fields);
 
     expect(result.errors["levels"]).toBe("Introduce un número entero mayor que cero.");
@@ -26,7 +35,11 @@ describe("formulario APR progresivo", () => {
   });
 
   it("limita los errores al paso actual sin borrar el resto de entradas", () => {
-    const form = formWith({ configurationName: "Configuración válida", runBy: "Responsable", levels: "1.5" });
+    const form = formWith({
+      configurationName: "Configuración válida",
+      runBy: "Responsable",
+      levels: "1.5",
+    });
     const result = validateAprForm(form, APR_FORM_STEPS[0]?.fields);
 
     expect(result.errors).toEqual({});
@@ -34,7 +47,9 @@ describe("formulario APR progresivo", () => {
   });
 
   it("mantiene como ausentes los campos numéricos vacíos", () => {
-    const input = readAprForm(formWith({ configurationName: "Configuración válida", runBy: "Responsable" }));
+    const input = readAprForm(
+      formWith({ configurationName: "Configuración válida", runBy: "Responsable" }),
+    );
 
     expect(input.spanMm).toBeNull();
     expect(input.palletMassKg).toBeNull();

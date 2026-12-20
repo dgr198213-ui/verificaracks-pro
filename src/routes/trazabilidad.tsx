@@ -10,7 +10,12 @@ const traceSearchSchema = z.object({ q: z.string().default("").catch("") });
 export const Route = createFileRoute("/trazabilidad")({
   validateSearch: traceSearchSchema,
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQueryOptions()),
-  head: () => ({ meta: appMeta("Trazabilidad", "Historial de cálculos, auditoría de cambios y revisiones de datos técnicos.") }),
+  head: () => ({
+    meta: appMeta(
+      "Trazabilidad",
+      "Historial de cálculos, auditoría de cambios y revisiones de datos técnicos.",
+    ),
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: TraceabilityPage,
@@ -19,5 +24,7 @@ export const Route = createFileRoute("/trazabilidad")({
 function TraceabilityPage() {
   const { q } = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <Traceability query={q} onQuery={(query) => navigate({ to: ".", search: { q: query } })} />;
+  return (
+    <Traceability query={q} onQuery={(query) => navigate({ to: ".", search: { q: query } })} />
+  );
 }

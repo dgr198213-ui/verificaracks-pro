@@ -15,7 +15,8 @@ export const unlockSite = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const expected = process.env["SITE_PASSWORD"];
     if (!expected) return { ok: false as const, configured: false as const };
-    if (!passwordMatches(data.password, expected)) return { ok: false as const, configured: true as const };
+    if (!passwordMatches(data.password, expected))
+      return { ok: false as const, configured: true as const };
     const session = await getGateSession();
     await session.update({ unlocked: true });
     return { ok: true as const, configured: true as const };

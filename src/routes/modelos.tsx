@@ -7,7 +7,12 @@ import { RouteError, RouteNotFound } from "../components/ui-kit";
 export const Route = createFileRoute("/modelos")({
   validateSearch: catalogSearchSchema,
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQueryOptions()),
-  head: () => ({ meta: appMeta("Modelos y componentes", "Modelos, series y componentes con geometría, propiedades y evidencia.") }),
+  head: () => ({
+    meta: appMeta(
+      "Modelos y componentes",
+      "Modelos, series y componentes con geometría, propiedades y evidencia.",
+    ),
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: ModelsPage,
@@ -16,6 +21,14 @@ export const Route = createFileRoute("/modelos")({
 function ModelsPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const onSearch = (patch: Partial<CatalogSearch>) => navigate({ to: ".", search: (previous) => ({ ...previous, ...patch }) });
-  return <CatalogPage entity="manufacturer_systems" secondaryEntity="components" search={search} onSearch={onSearch} />;
+  const onSearch = (patch: Partial<CatalogSearch>) =>
+    navigate({ to: ".", search: (previous) => ({ ...previous, ...patch }) });
+  return (
+    <CatalogPage
+      entity="manufacturer_systems"
+      secondaryEntity="components"
+      search={search}
+      onSearch={onSearch}
+    />
+  );
 }

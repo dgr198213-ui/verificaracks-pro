@@ -6,7 +6,12 @@ import { catalogQueryOptions } from "../lib/queries";
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogQueryOptions()),
-  head: () => ({ meta: appMeta("Panel de control", "Catálogo técnico multimarca, cargas declaradas y cálculo APR preliminar con trazabilidad.") }),
+  head: () => ({
+    meta: appMeta(
+      "Panel de control",
+      "Catálogo técnico multimarca, cargas declaradas y cálculo APR preliminar con trazabilidad.",
+    ),
+  }),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: Dashboard,

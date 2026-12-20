@@ -1,8 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { APR_ENGINE, APR_ENGINE_VERSION, aprInputSchema, calculateApr, type AprInputs } from "./apr-engine";
+import {
+  APR_ENGINE,
+  APR_ENGINE_VERSION,
+  aprInputSchema,
+  calculateApr,
+  type AprInputs,
+} from "./apr-engine";
 import { databaseIdSchema } from "./domain";
 import { requireUnlocked } from "./gate.server";
+import type { Json } from "@/integrations/supabase/types";
 
 async function calculationClient() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -35,7 +42,12 @@ type DocumentRecord = {
 };
 
 function numericProperty(value: unknown): number | null {
-  const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : null;
+  const parsed =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim()
+        ? Number(value)
+        : null;
   return parsed !== null && Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
@@ -45,25 +57,48 @@ function evidenceDescription(evidence: EvidenceRecord, document: DocumentRecord 
 
 function evidenceIsVerified(evidence: EvidenceRecord, document: DocumentRecord | null): boolean {
   if (!document || document.is_demo || evidence.origin_type === "demostración") return false;
-  if (evidence.verification_status !== "verificado" || document.verification_status !== "verificado") return false;
-  if (!evidence.page || !evidence.revision || !evidence.verifier || !evidence.verified_at || !evidence.application_conditions.trim()) return false;
+  if (
+    evidence.verification_status !== "verificado" ||
+    document.verification_status !== "verificado"
+  )
+    return false;
+  if (
+    !evidence.page ||
+    !evidence.revision ||
+    !evidence.verifier ||
+    !evidence.verified_at ||
+    !evidence.application_conditions.trim()
+  )
+    return false;
   return evidence.revision === document.revision;
 }
 
 async function getEvidence(client: CalculationClient, id: string) {
-  const { data: evidence, error } = await client.from("evidence_sources").select("*").eq("id", id).maybeSingle();
+  const { data: evidence, error } = await client
+    .from("evidence_sources")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
   if (error) throw new Error("No se pudo consultar la evidencia seleccionada.");
   if (!evidence) throw new Error("La evidencia seleccionada no existe.");
   let document: DocumentRecord | null = null;
   if (evidence.document_id) {
-    const { data: documentRow, error: documentError } = await client.from("technical_documents").select("*").eq("id", evidence.document_id).maybeSingle();
+    const { data: documentRow, error: documentError } = await client
+      .from("technical_documents")
+      .select("*")
+      .eq("id", evidence.document_id)
+      .maybeSingle();
     if (documentError) throw new Error("No se pudo consultar el documento de la evidencia.");
     document = documentRow;
   }
   return { evidence, document };
 }
 
-function assertEvidenceRelation(document: DocumentRecord | null, manufacturerId: string | null, systemId: string | null) {
+function assertEvidenceRelation(
+  document: DocumentRecord | null,
+  manufacturerId: string | null,
+  systemId: string | null,
+) {
   if (!document) return;
   if (manufacturerId && document.manufacturer_id && document.manufacturer_id !== manufacturerId) {
     throw new Error("La evidencia pertenece a otro fabricante.");
@@ -74,24 +109,39 @@ function assertEvidenceRelation(document: DocumentRecord | null, manufacturerId:
 }
 
 async function prepareAprCalculation(client: CalculationClient, data: AprInputs) {
-  const { data: family, error: familyError } = await client.from("system_families").select("id").eq("code", "APR").single();
+  const { data: family, error: familyError } = await client
+    .from("system_families")
+    .select("id")
+    .eq("code", "APR")
+    .single();
   if (familyError || !family) throw new Error("No se encontró la familia APR.");
 
   let manufacturerId = data.manufacturerId;
   let systemDemo = false;
   if (data.systemId) {
-    const { data: system, error: systemError } = await client.from("manufacturer_systems").select("id,manufacturer_id,family_id,is_demo").eq("id", data.systemId).maybeSingle();
+    const { data: system, error: systemError } = await client
+      .from("manufacturer_systems")
+      .select("id,manufacturer_id,family_id,is_demo")
+      .eq("id", data.systemId)
+      .maybeSingle();
     if (systemError || !system) throw new Error("El sistema seleccionado no existe.");
-    if (system.family_id !== family.id) throw new Error("El sistema seleccionado no pertenece a la familia APR.");
-    if (manufacturerId && system.manufacturer_id !== manufacturerId) throw new Error("El fabricante no coincide con el sistema seleccionado.");
+    if (system.family_id !== family.id)
+      throw new Error("El sistema seleccionado no pertenece a la familia APR.");
+    if (manufacturerId && system.manufacturer_id !== manufacturerId)
+      throw new Error("El fabricante no coincide con el sistema seleccionado.");
     manufacturerId = system.manufacturer_id;
     systemDemo = system.is_demo;
   }
 
   let manufacturerDemo = false;
   if (manufacturerId) {
-    const { data: manufacturer, error: manufacturerError } = await client.from("manufacturers").select("id,is_demo").eq("id", manufacturerId).maybeSingle();
-    if (manufacturerError || !manufacturer) throw new Error("El fabricante seleccionado no existe.");
+    const { data: manufacturer, error: manufacturerError } = await client
+      .from("manufacturers")
+      .select("id,is_demo")
+      .eq("id", manufacturerId)
+      .maybeSingle();
+    if (manufacturerError || !manufacturer)
+      throw new Error("El fabricante seleccionado no existe.");
     manufacturerDemo = manufacturer.is_demo;
   }
 
@@ -100,12 +150,21 @@ async function prepareAprCalculation(client: CalculationClient, data: AprInputs)
   let isDemo = manufacturerDemo || systemDemo;
 
   if (data.beamComponentId) {
-    const { data: component, error: componentError } = await client.from("components").select("*").eq("id", data.beamComponentId).maybeSingle();
-    if (componentError || !component) throw new Error("El componente de larguero seleccionado no existe.");
-    if (component.component_type !== "larguero") throw new Error("El componente seleccionado no es un larguero.");
-    if (manufacturerId && component.manufacturer_id !== manufacturerId) throw new Error("El larguero pertenece a otro fabricante.");
-    if (data.systemId && component.system_id !== data.systemId) throw new Error("El larguero no pertenece al sistema seleccionado.");
-    if (data.beamSourceId && component.source_id !== data.beamSourceId) throw new Error("La evidencia no coincide con la revisión del larguero.");
+    const { data: component, error: componentError } = await client
+      .from("components")
+      .select("*")
+      .eq("id", data.beamComponentId)
+      .maybeSingle();
+    if (componentError || !component)
+      throw new Error("El componente de larguero seleccionado no existe.");
+    if (component.component_type !== "larguero")
+      throw new Error("El componente seleccionado no es un larguero.");
+    if (manufacturerId && component.manufacturer_id !== manufacturerId)
+      throw new Error("El larguero pertenece a otro fabricante.");
+    if (data.systemId && component.system_id !== data.systemId)
+      throw new Error("El larguero no pertenece al sistema seleccionado.");
+    if (data.beamSourceId && component.source_id !== data.beamSourceId)
+      throw new Error("La evidencia no coincide con la revisión del larguero.");
     prepared.beamSourceId = component.source_id;
     prepared.beamProfile = component.reference;
     const geometry = component.geometry as Record<string, unknown>;
@@ -143,12 +202,22 @@ async function prepareAprCalculation(client: CalculationClient, data: AprInputs)
   }
 
   if (data.systemId) {
-    const { data: documents, error: documentsError } = await client.from("technical_documents").select("id,title,revision,document_date,url,verification_status,is_demo,rights_usage").eq("system_id", data.systemId);
+    const { data: documents, error: documentsError } = await client
+      .from("technical_documents")
+      .select("id,title,revision,document_date,url,verification_status,is_demo,rights_usage")
+      .eq("system_id", data.systemId);
     if (documentsError) throw new Error("No se pudieron consultar los documentos del sistema.");
-    for (const document of documents ?? []) sources.push({ ...document, source_role: "Documento del sistema" });
+    for (const document of documents ?? [])
+      sources.push({ ...document, source_role: "Documento del sistema" });
   }
 
-  const uniqueSources = sources.filter((source, index) => sources.findIndex((candidate) => candidate["id"] === source["id"] && candidate["source_role"] === source["source_role"]) === index);
+  const uniqueSources = sources.filter(
+    (source, index) =>
+      sources.findIndex(
+        (candidate) =>
+          candidate["id"] === source["id"] && candidate["source_role"] === source["source_role"],
+      ) === index,
+  );
   return { prepared, sources: uniqueSources, isDemo, familyId: family.id as string };
 }
 
@@ -160,37 +229,50 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
     const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(client, data);
     const result = calculateApr(prepared);
 
-    const { data: configuration, error: configurationError } = await client.from("configurations").insert({
-      family_id: familyId,
-      manufacturer_id: prepared.manufacturerId,
-      system_id: prepared.systemId,
-      name: prepared.configurationName,
-      inputs: prepared,
-      installation_conditions: {
-        distribution: prepared.distribution,
-        actions: prepared.actions,
-        base_plate: prepared.basePlate,
-        anchors: prepared.anchors,
-        slab: prepared.slab,
-      },
-      is_demo: isDemo,
-      created_by: prepared.runBy,
-    }).select("*").single();
-    if (configurationError || !configuration) throw new Error(`No se pudo guardar la configuración: ${configurationError?.message ?? "error desconocido"}`);
+    const { data: configuration, error: configurationError } = await client
+      .from("configurations")
+      .insert({
+        family_id: familyId,
+        manufacturer_id: prepared.manufacturerId,
+        system_id: prepared.systemId,
+        name: prepared.configurationName,
+        inputs: prepared,
+        installation_conditions: {
+          distribution: prepared.distribution,
+          actions: prepared.actions,
+          base_plate: prepared.basePlate,
+          anchors: prepared.anchors,
+          slab: prepared.slab,
+        },
+        is_demo: isDemo,
+        created_by: prepared.runBy,
+      })
+      .select("*")
+      .single();
+    if (configurationError || !configuration)
+      throw new Error(
+        `No se pudo guardar la configuración: ${configurationError?.message ?? "error desconocido"}`,
+      );
 
-    const { data: run, error: runError } = await client.from("calculation_runs").insert({
-      configuration_id: configuration.id,
-      engine: APR_ENGINE,
-      engine_version: APR_ENGINE_VERSION,
-      inputs: prepared,
-      results: result,
-      units: result.units,
-      warnings: result.warnings,
-      sources,
-      overall_status: result.overallStatus,
-      run_by: prepared.runBy,
-    }).select("*").single();
-    if (runError || !run) throw new Error(`No se pudo guardar el cálculo: ${runError?.message ?? "error desconocido"}`);
+    const { data: run, error: runError } = await client
+      .from("calculation_runs")
+      .insert({
+        configuration_id: configuration.id,
+        engine: APR_ENGINE,
+        engine_version: APR_ENGINE_VERSION,
+        inputs: prepared,
+        // El resultado del motor es serializable; las columnas jsonb se tipan como Json.
+        results: result as unknown as NonNullable<Json>,
+        units: result.units,
+        warnings: result.warnings,
+        sources: sources as unknown as NonNullable<Json>,
+        overall_status: result.overallStatus,
+        run_by: prepared.runBy,
+      })
+      .select("*")
+      .single();
+    if (runError || !run)
+      throw new Error(`No se pudo guardar el cálculo: ${runError?.message ?? "error desconocido"}`);
 
     const checks = result.checks.map((check) => ({
       run_id: run.id,
@@ -206,7 +288,10 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
       missing_data: check.missingData,
     }));
     const { error: checksError } = await client.from("calculation_checks").insert(checks);
-    if (checksError) throw new Error(`El cálculo se guardó, pero fallaron sus comprobaciones: ${checksError.message}`);
+    if (checksError)
+      throw new Error(
+        `El cálculo se guardó, pero fallaron sus comprobaciones: ${checksError.message}`,
+      );
 
     return { id: run.id as string };
   });
@@ -216,13 +301,18 @@ export const getCalculationRun = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     await requireUnlocked();
     const client = await calculationClient();
-    const { data: run, error } = await client.from("calculation_runs").select("*").eq("id", data.id).maybeSingle();
+    const { data: run, error } = await client
+      .from("calculation_runs")
+      .select("*")
+      .eq("id", data.id)
+      .maybeSingle();
     if (error) throw new Error(`No se pudo consultar el cálculo: ${error.message}`);
     if (!run) return null;
     const [{ data: configuration }, { data: checks, error: checksError }] = await Promise.all([
       client.from("configurations").select("*").eq("id", run.configuration_id).maybeSingle(),
       client.from("calculation_checks").select("*").eq("run_id", run.id).order("check_code"),
     ]);
-    if (checksError) throw new Error(`No se pudieron consultar las comprobaciones: ${checksError.message}`);
+    if (checksError)
+      throw new Error(`No se pudieron consultar las comprobaciones: ${checksError.message}`);
     return { run, configuration, checks: checks ?? [] };
   });

@@ -12,9 +12,10 @@ export function formatDate(value: unknown, includeTime = false): string {
   if (typeof value !== "string" || !value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("es-ES", includeTime
-    ? { dateStyle: "medium", timeStyle: "short" }
-    : { dateStyle: "medium" }).format(date);
+  return new Intl.DateTimeFormat(
+    "es-ES",
+    includeTime ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" },
+  ).format(date);
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
@@ -29,15 +30,19 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 export function downloadJson(value: unknown, filename: string) {
-  downloadBlob(new Blob([JSON.stringify(value, null, 2)], { type: "application/json;charset=utf-8" }), filename);
+  downloadBlob(
+    new Blob([JSON.stringify(value, null, 2)], { type: "application/json;charset=utf-8" }),
+    filename,
+  );
 }
 
 function csvCell(value: unknown): string {
-  const normalized = value === null || value === undefined
-    ? ""
-    : typeof value === "object"
-      ? JSON.stringify(value)
-      : String(value);
+  const normalized =
+    value === null || value === undefined
+      ? ""
+      : typeof value === "object"
+        ? JSON.stringify(value)
+        : String(value);
   return `"${normalized.replaceAll('"', '""')}"`;
 }
 
@@ -96,7 +101,9 @@ export function parseCsv(text: string): CatalogRecord[] {
 export function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
   if (typeof value === "object" && value !== null) {
-    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b));
+    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
+      a.localeCompare(b),
+    );
     return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`).join(",")}}`;
   }
   return JSON.stringify(value) ?? "null";

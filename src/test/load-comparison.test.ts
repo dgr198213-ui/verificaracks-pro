@@ -26,8 +26,12 @@ describe("base de comparación de cargas", () => {
     const first = load("a");
 
     expect(haveSameLoadBasis(first, load("b", { capacity_unit: "kg/vano" }))).toBe(false);
-    expect(haveSameLoadBasis(first, load("b", { configuration: { span_mm: 3300, height_mm: 6000 } }))).toBe(false);
-    expect(haveSameLoadBasis(first, load("b", { conditions: { distribution: "puntual" } }))).toBe(false);
+    expect(
+      haveSameLoadBasis(first, load("b", { configuration: { span_mm: 3300, height_mm: 6000 } })),
+    ).toBe(false);
+    expect(haveSameLoadBasis(first, load("b", { conditions: { distribution: "puntual" } }))).toBe(
+      false,
+    );
   });
 
   it("excluye revisiones que ya tienen una revisión posterior", () => {

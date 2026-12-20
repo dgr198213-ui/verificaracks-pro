@@ -16,6 +16,7 @@ npm run dev
 ```
 
 Comprobaciones:
+
 ```bash
 npm test
 npm run lint

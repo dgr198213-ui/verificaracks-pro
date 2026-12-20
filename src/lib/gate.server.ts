@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { redirect } from "@tanstack/react-router";
-import { useSession } from "@tanstack/react-start/server";
+// useSession es una utilidad de servidor de TanStack Start, no un hook de React: el alias evita el falso positivo de react-hooks/rules-of-hooks.
+import { useSession as openServerSession } from "@tanstack/react-start/server";
 
 type GateSession = { unlocked?: boolean };
 
@@ -11,7 +12,12 @@ function sessionConfig() {
     password,
     name: "verificaracks-access",
     maxAge: 60 * 60 * 24 * 7,
-    cookie: { httpOnly: true, secure: process.env["NODE_ENV"] === "production", sameSite: "lax" as const, path: "/" },
+    cookie: {
+      httpOnly: true,
+      secure: process.env["NODE_ENV"] === "production",
+      sameSite: "lax" as const,
+      path: "/",
+    },
   };
 }
 
@@ -22,7 +28,7 @@ export function passwordMatches(input: string, expected: string): boolean {
 }
 
 export async function getGateSession() {
-  return useSession<GateSession>(sessionConfig());
+  return openServerSession<GateSession>(sessionConfig());
 }
 
 export async function requireUnlocked() {
