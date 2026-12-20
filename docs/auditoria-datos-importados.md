@@ -112,3 +112,4 @@ prueba que lo comprueba. No se importa ninguna lógica de la hoja.
   pendientes de verificar.
 - La matriz de `/alcance` incorpora el estado del rack, la placa de cargas y la seguridad operativa, citando la
   investigación de herramientas (§8), que es una fuente secundaria no probada en la práctica.
+- Exportación a FreeCAD: macro que crea un esquema de ejes paramétrico y la hoja del peso previsto. Ver `docs/freecad.md`.

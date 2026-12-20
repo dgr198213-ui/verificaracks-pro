@@ -2,7 +2,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Download, Plus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { recordText, relationLabel, type CatalogRecord } from "../lib/domain";
-import { downloadCsv, formatNumber } from "../lib/export";
+import { downloadBlob, downloadCsv, formatNumber } from "../lib/export";
+import { buildFreecadMacro, parseGeometry, type GeometryDraft } from "../lib/freecad-export";
 import {
   compareWithDeclared,
   selectVerifiedKgLoads,
@@ -37,6 +38,14 @@ export function PlannedLoads() {
   const [rows, setRows] = useState<DraftRow[]>(() => [newRow()]);
   const [declaredId, setDeclaredId] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [geometryDraft, setGeometryDraft] = useState<GeometryDraft>({
+    spanMm: "",
+    depthMm: "",
+    heightMm: "",
+    levels: "",
+    firstBeamMm: "",
+    pitchMm: "",
+  });
 
   const plan = useMemo(() => summarizeLoads(rows), [rows]);
   const declaredOptions = useMemo(
@@ -48,6 +57,18 @@ export function PlannedLoads() {
 
   function update(id: string, patch: Partial<DraftRow>) {
     setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+  }
+
+  const geometryResult = useMemo(() => parseGeometry(geometryDraft), [geometryDraft]);
+  const geometryTouched = Object.values(geometryDraft).some((value) => value.trim() !== "");
+
+  function exportFreecad() {
+    if (!geometryResult.geometry) return;
+    const macro = buildFreecadMacro({ geometry: geometryResult.geometry, plan });
+    downloadBlob(
+      new Blob([macro], { type: "text/x-python;charset=utf-8" }),
+      "verificaracks-modulo.FCMacro",
+    );
   }
 
   function exportCsv() {
@@ -319,6 +340,59 @@ export function PlannedLoads() {
             ) : null}
           </div>
         )}
+      </section>
+
+      <section className="panel mt-5 p-5">
+        <p className="eyebrow">FreeCAD</p>
+        <h2 className="mt-1 text-base font-semibold">Exportar un esquema de ejes paramétrico</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Genera una macro que crea en FreeCAD las líneas de eje de un módulo (montantes y
+          largueros), una hoja de parámetros enlazada a la geometría, la hoja del peso previsto y
+          tres vistas de TechDraw. <strong>No incluye secciones ni espesores</strong>: no es un
+          plano de fabricación ni una verificación estructural.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {(
+            [
+              ["spanMm", "Vano (mm)", "Distancia entre bastidores"],
+              ["depthMm", "Fondo (mm)", "Entre montantes de un bastidor"],
+              ["heightMm", "Altura del montante (mm)", ""],
+              ["firstBeamMm", "Primer larguero (mm)", "Altura sobre el suelo"],
+              ["pitchMm", "Paso vertical (mm)", "Entre largueros"],
+              ["levels", "Niveles", "Número de niveles de largueros"],
+            ] as const
+          ).map(([key, label, hint]) => (
+            <label key={key} className="text-sm">
+              <span className="font-medium">{label}</span>
+              <input
+                className="input-field mt-1 h-9 w-full"
+                inputMode="decimal"
+                value={geometryDraft[key]}
+                onChange={(event) =>
+                  setGeometryDraft((current) => ({ ...current, [key]: event.target.value }))
+                }
+              />
+              {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
+            </label>
+          ))}
+        </div>
+        {geometryTouched && geometryResult.issues.length > 0 ? (
+          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-destructive">
+            {geometryResult.issues.map((issue) => (
+              <li key={issue}>{issue}</li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="mt-4">
+          <button
+            className="button-secondary"
+            disabled={!geometryResult.geometry}
+            onClick={exportFreecad}
+          >
+            <Download className="size-4" />
+            Descargar macro de FreeCAD
+          </button>
+        </div>
       </section>
 
       <details className="panel mt-5 p-5">
