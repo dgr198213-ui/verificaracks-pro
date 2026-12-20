@@ -88,3 +88,17 @@ prueba que lo comprueba. No se importa ninguna lógica de la hoja.
 3. Cargar los datos con su estado real (`documentado_no_validado` si falta contraste). Los valores de estos ficheros, si se usan,
    solo como datos de demostración (`is_demo`).
 4. Ampliar la plantilla de importación con las columnas de documento, página, revisión y verificador.
+
+## 6. Procedencia documental y contradicciones (PR siguiente)
+
+- **Hash SHA-256 y ubicación maestra** en los documentos técnicos: el original no se copia a la base de datos, solo se
+  registra dónde está y qué contenido tiene. Un documento solo puede marcarse como verificado si tiene hash.
+- **Aviso de duplicados** en la biblioteca: documentos con el mismo hash. No se eliminan automáticamente.
+- **Estado documental** (original conservado, copia de trabajo, derivado, sustituido, duplicado confirmado, pendiente de
+  revisión), separado del estado de fiabilidad.
+- **Contradicciones entre fuentes** (`/contradicciones`): dos evidencias distintas, dos valores y un estado. Las
+  discrepancias de la sección 1 de este documento (tolerancias por clase, propiedades de largueros) deben registrarse
+  ahí en cuanto cada valor tenga su evidencia con documento y página.
+- **Migración `0002`**: restringe los estados en la base de datos con el mismo vocabulario que la aplicación (una
+  prueba comprueba que coinciden) y deja `calculation_runs`, `calculation_checks` y `audit_log` de solo adición.
+  Sigue **sin aplicarse**: ver `drizzle/migrations/README.md`.

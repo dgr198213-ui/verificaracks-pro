@@ -9,6 +9,8 @@ import {
   type EntityField,
   type JsonRecord,
 } from "./domain";
+import { validateConflict } from "./conflict-rules";
+import { normalizeSha256 } from "./document-integrity";
 
 type CatalogClient = typeof supabaseAdmin;
 type CatalogTable = Parameters<CatalogClient["from"]>[0];
@@ -33,6 +35,7 @@ export async function fetchCatalogSnapshot(): Promise<CatalogSnapshot> {
     evidence_sources,
     components,
     load_tables,
+    data_conflicts,
     configurations,
     calculation_runs,
     calculation_checks,
@@ -45,6 +48,7 @@ export async function fetchCatalogSnapshot(): Promise<CatalogSnapshot> {
     fetchTable(client, "evidence_sources"),
     fetchTable(client, "components"),
     fetchTable(client, "load_tables"),
+    fetchTable(client, "data_conflicts"),
     fetchTable(client, "configurations"),
     fetchTable(client, "calculation_runs"),
     fetchTable(client, "calculation_checks"),
@@ -58,6 +62,7 @@ export async function fetchCatalogSnapshot(): Promise<CatalogSnapshot> {
     technical_documents,
     evidence_sources,
     load_tables,
+    data_conflicts,
     configurations,
     calculation_runs,
     calculation_checks,
@@ -102,6 +107,13 @@ function normalizeField(field: EntityField, raw: unknown): string | number | Jso
     if (value && !/^https?:\/\//i.test(value))
       throw new Error(`«${field.label}» debe comenzar por http:// o https://.`);
   }
+  if (field.key === "sha256" && value) {
+    const normalized = normalizeSha256(value);
+    if (!normalized) {
+      throw new Error(`«${field.label}» debe ser un SHA-256 válido (64 caracteres hexadecimales).`);
+    }
+    return normalized;
+  }
   return value || null;
 }
 
@@ -136,10 +148,11 @@ async function validateVerification(
     if (
       !payload["document_date"] ||
       !payload["rights_usage"] ||
+      !payload["sha256"] ||
       (!payload["url"] && !payload["file_reference"])
     ) {
       throw new Error(
-        "Un documento verificado necesita fecha, derechos de uso y una URL o referencia de archivo.",
+        "Un documento verificado necesita fecha, derechos de uso, una URL o referencia de archivo y su hash SHA-256.",
       );
     }
     return;
@@ -182,6 +195,10 @@ export async function saveRecord(entityName: string, id: string | undefined, val
   for (const field of ENTITY_CONFIG[entity].fields) {
     const normalized = normalizeField(field, values[field.key]);
     if (normalized !== null || !field.required) payload[field.key] = normalized;
+  }
+  if (entity === "data_conflicts") {
+    const problem = validateConflict(payload);
+    if (problem) throw new Error(problem);
   }
   await validateVerification(client, entity, payload);
 

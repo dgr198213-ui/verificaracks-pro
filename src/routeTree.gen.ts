@@ -15,6 +15,7 @@ import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as ComparadorRouteImport } from './routes/comparador'
 import { Route as ConfiguradorRouteImport } from './routes/configurador'
+import { Route as ContradiccionesRouteImport } from './routes/contradicciones'
 import { Route as FabricantesRouteImport } from './routes/fabricantes'
 import { Route as ModelosRouteImport } from './routes/modelos'
 import { Route as SistemasRouteImport } from './routes/sistemas'
@@ -50,6 +51,11 @@ const ComparadorRoute = ComparadorRouteImport.update({
 const ConfiguradorRoute = ConfiguradorRouteImport.update({
   id: '/configurador',
   path: '/configurador',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContradiccionesRoute = ContradiccionesRouteImport.update({
+  id: '/contradicciones',
+  path: '/contradicciones',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FabricantesRoute = FabricantesRouteImport.update({
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/buscar': typeof BuscarRoute
   '/comparador': typeof ComparadorRoute
   '/configurador': typeof ConfiguradorRoute
+  '/contradicciones': typeof ContradiccionesRoute
   '/fabricantes': typeof FabricantesRoute
   '/modelos': typeof ModelosRoute
   '/sistemas': typeof SistemasRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/buscar': typeof BuscarRoute
   '/comparador': typeof ComparadorRoute
   '/configurador': typeof ConfiguradorRoute
+  '/contradicciones': typeof ContradiccionesRoute
   '/fabricantes': typeof FabricantesRoute
   '/modelos': typeof ModelosRoute
   '/sistemas': typeof SistemasRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/buscar': typeof BuscarRoute
   '/comparador': typeof ComparadorRoute
   '/configurador': typeof ConfiguradorRoute
+  '/contradicciones': typeof ContradiccionesRoute
   '/fabricantes': typeof FabricantesRoute
   '/modelos': typeof ModelosRoute
   '/sistemas': typeof SistemasRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/buscar'
     | '/comparador'
     | '/configurador'
+    | '/contradicciones'
     | '/fabricantes'
     | '/modelos'
     | '/sistemas'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/buscar'
     | '/comparador'
     | '/configurador'
+    | '/contradicciones'
     | '/fabricantes'
     | '/modelos'
     | '/sistemas'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/buscar'
     | '/comparador'
     | '/configurador'
+    | '/contradicciones'
     | '/fabricantes'
     | '/modelos'
     | '/sistemas'
@@ -178,6 +190,7 @@ export interface RootRouteChildren {
   BuscarRoute: typeof BuscarRoute
   ComparadorRoute: typeof ComparadorRoute
   ConfiguradorRoute: typeof ConfiguradorRoute
+  ContradiccionesRoute: typeof ContradiccionesRoute
   FabricantesRoute: typeof FabricantesRoute
   ModelosRoute: typeof ModelosRoute
   SistemasRoute: typeof SistemasRoute
@@ -228,6 +241,13 @@ declare module '@tanstack/react-router' {
       path: '/configurador'
       fullPath: '/configurador'
       preLoaderRoute: typeof ConfiguradorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contradicciones': {
+      id: '/contradicciones'
+      path: '/contradicciones'
+      fullPath: '/contradicciones'
+      preLoaderRoute: typeof ContradiccionesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fabricantes': {
@@ -282,6 +302,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuscarRoute: BuscarRoute,
   ComparadorRoute: ComparadorRoute,
   ConfiguradorRoute: ConfiguradorRoute,
+  ContradiccionesRoute: ContradiccionesRoute,
   FabricantesRoute: FabricantesRoute,
   ModelosRoute: ModelosRoute,
   SistemasRoute: SistemasRoute,

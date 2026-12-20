@@ -296,6 +296,67 @@ export type Database = {
           },
         ];
       };
+      data_conflicts: {
+        Row: {
+          conflict_status: string;
+          created_at: string;
+          id: string;
+          resolution: string | null;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          source_a_id: string;
+          source_b_id: string;
+          subject: string;
+          updated_at: string;
+          value_a: string;
+          value_b: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          conflict_status?: string;
+          created_at?: string;
+          id?: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          source_a_id: string;
+          source_b_id: string;
+          subject: string;
+          updated_at?: string;
+          value_a: string;
+          value_b: string;
+        };
+        Update: {
+          conflict_status?: string;
+          created_at?: string;
+          id?: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          source_a_id?: string;
+          source_b_id?: string;
+          subject?: string;
+          updated_at?: string;
+          value_a?: string;
+          value_b?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "data_conflicts_source_a_id_fkey";
+            columns: ["source_a_id"];
+            isOneToOne: false;
+            referencedRelation: "evidence_sources";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "data_conflicts_source_b_id_fkey";
+            columns: ["source_b_id"];
+            isOneToOne: false;
+            referencedRelation: "evidence_sources";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       evidence_sources: {
         Row: {
           application_conditions: string;
@@ -589,15 +650,18 @@ export type Database = {
         Row: {
           created_at: string;
           document_date: string | null;
+          document_status: string | null;
           document_type: string;
           file_reference: string | null;
           id: string;
           is_demo: boolean;
           issuer: string;
           manufacturer_id: string | null;
+          master_location: string | null;
           page_count: number | null;
           revision: string;
           rights_usage: string | null;
+          sha256: string | null;
           supersedes_id: string | null;
           system_id: string | null;
           title: string;
@@ -609,15 +673,18 @@ export type Database = {
         Insert: {
           created_at?: string;
           document_date?: string | null;
+          document_status?: string | null;
           document_type: string;
           file_reference?: string | null;
           id?: string;
           is_demo?: boolean;
           issuer: string;
           manufacturer_id?: string | null;
+          master_location?: string | null;
           page_count?: number | null;
           revision: string;
           rights_usage?: string | null;
+          sha256?: string | null;
           supersedes_id?: string | null;
           system_id?: string | null;
           title: string;
@@ -628,15 +695,18 @@ export type Database = {
         Update: {
           created_at?: string;
           document_date?: string | null;
+          document_status?: string | null;
           document_type?: string;
           file_reference?: string | null;
           id?: string;
           is_demo?: boolean;
           issuer?: string;
           manufacturer_id?: string | null;
+          master_location?: string | null;
           page_count?: number | null;
           revision?: string;
           rights_usage?: string | null;
+          sha256?: string | null;
           supersedes_id?: string | null;
           system_id?: string | null;
           title?: string;
