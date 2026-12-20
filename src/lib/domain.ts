@@ -318,6 +318,7 @@ export const ENTITY_CONFIG: Record<CatalogEntity, EntityConfig> = {
           "manual",
           "ensayo",
           "certificado",
+          "plano CAD",
           "documento de demostración",
           "otro",
         ],

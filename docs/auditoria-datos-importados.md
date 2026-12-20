@@ -102,3 +102,13 @@ prueba que lo comprueba. No se importa ninguna lógica de la hoja.
 - **Migración `0002`**: restringe los estados en la base de datos con el mismo vocabulario que la aplicación (una
   prueba comprueba que coinciden) y deja `calculation_runs`, `calculation_checks` y `audit_log` de solo adición.
   Sigue **sin aplicarse**: ver `drizzle/migrations/README.md`.
+
+## 7. Peso previsto y fuentes añadidas por la investigación de herramientas
+
+- `/cargas-previstas`: balance de **peso previsto** por nivel y módulo (palés × peso bruto), con las posiciones de suelo
+  aparte. Nunca emite «cumple»: solo contrasta con cargas declaradas **verificadas**, reales, en kg y con alcance exacto
+  «por nivel» o «por módulo», y únicamente después de que una persona confirme que las condiciones coinciden.
+- Tipo de documento «plano CAD» para registrar bloques y planos de terceros (Freecads, ARCAT…), con hash y derechos de uso
+  pendientes de verificar.
+- La matriz de `/alcance` incorpora el estado del rack, la placa de cargas y la seguridad operativa, citando la
+  investigación de herramientas (§8), que es una fuente secundaria no probada en la práctica.

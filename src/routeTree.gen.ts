@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AlcanceRouteImport } from './routes/alcance'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as BuscarRouteImport } from './routes/buscar'
+import { Route as CargasPrevistasRouteImport } from './routes/cargas-previstas'
 import { Route as ComparadorRouteImport } from './routes/comparador'
 import { Route as ConfiguradorRouteImport } from './routes/configurador'
 import { Route as ContradiccionesRouteImport } from './routes/contradicciones'
@@ -41,6 +42,11 @@ const BibliotecaRoute = BibliotecaRouteImport.update({
 const BuscarRoute = BuscarRouteImport.update({
   id: '/buscar',
   path: '/buscar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CargasPrevistasRoute = CargasPrevistasRouteImport.update({
+  id: '/cargas-previstas',
+  path: '/cargas-previstas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComparadorRoute = ComparadorRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/alcance': typeof AlcanceRoute
   '/biblioteca': typeof BibliotecaRoute
   '/buscar': typeof BuscarRoute
+  '/cargas-previstas': typeof CargasPrevistasRoute
   '/comparador': typeof ComparadorRoute
   '/configurador': typeof ConfiguradorRoute
   '/contradicciones': typeof ContradiccionesRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/alcance': typeof AlcanceRoute
   '/biblioteca': typeof BibliotecaRoute
   '/buscar': typeof BuscarRoute
+  '/cargas-previstas': typeof CargasPrevistasRoute
   '/comparador': typeof ComparadorRoute
   '/configurador': typeof ConfiguradorRoute
   '/contradicciones': typeof ContradiccionesRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/alcance': typeof AlcanceRoute
   '/biblioteca': typeof BibliotecaRoute
   '/buscar': typeof BuscarRoute
+  '/cargas-previstas': typeof CargasPrevistasRoute
   '/comparador': typeof ComparadorRoute
   '/configurador': typeof ConfiguradorRoute
   '/contradicciones': typeof ContradiccionesRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/alcance'
     | '/biblioteca'
     | '/buscar'
+    | '/cargas-previstas'
     | '/comparador'
     | '/configurador'
     | '/contradicciones'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/alcance'
     | '/biblioteca'
     | '/buscar'
+    | '/cargas-previstas'
     | '/comparador'
     | '/configurador'
     | '/contradicciones'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/alcance'
     | '/biblioteca'
     | '/buscar'
+    | '/cargas-previstas'
     | '/comparador'
     | '/configurador'
     | '/contradicciones'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   AlcanceRoute: typeof AlcanceRoute
   BibliotecaRoute: typeof BibliotecaRoute
   BuscarRoute: typeof BuscarRoute
+  CargasPrevistasRoute: typeof CargasPrevistasRoute
   ComparadorRoute: typeof ComparadorRoute
   ConfiguradorRoute: typeof ConfiguradorRoute
   ContradiccionesRoute: typeof ContradiccionesRoute
@@ -227,6 +240,13 @@ declare module '@tanstack/react-router' {
       path: '/buscar'
       fullPath: '/buscar'
       preLoaderRoute: typeof BuscarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cargas-previstas': {
+      id: '/cargas-previstas'
+      path: '/cargas-previstas'
+      fullPath: '/cargas-previstas'
+      preLoaderRoute: typeof CargasPrevistasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/comparador': {
@@ -300,6 +320,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlcanceRoute: AlcanceRoute,
   BibliotecaRoute: BibliotecaRoute,
   BuscarRoute: BuscarRoute,
+  CargasPrevistasRoute: CargasPrevistasRoute,
   ComparadorRoute: ComparadorRoute,
   ConfiguradorRoute: ConfiguradorRoute,
   ContradiccionesRoute: ContradiccionesRoute,

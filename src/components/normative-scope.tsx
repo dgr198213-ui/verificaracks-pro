@@ -40,10 +40,10 @@ export function NormativeScope() {
       />
 
       <Notice title="Fuente secundaria, sin contrastar con la norma" tone="warning">
-        Las comprobaciones proceden de un artículo divulgativo («{ARTICLE_TITLE}»), no de la norma
-        original. Esta pantalla describe el alcance del motor y no acredita cumplimiento normativo.
-        Mientras falten el análisis global y la verificación de bastidores, bases y anclajes, el
-        sistema no emite capacidad admisible.
+        Las comprobaciones proceden de un artículo divulgativo («{ARTICLE_TITLE}») y de una
+        investigación de herramientas, no de la norma original. Esta pantalla describe el alcance
+        del motor y no acredita cumplimiento normativo. Mientras falten el análisis global y la
+        verificación de bastidores, bases y anclajes, el sistema no emite capacidad admisible.
       </Notice>
 
       <section className="panel mt-5 overflow-x-auto">
@@ -58,7 +58,7 @@ export function NormativeScope() {
             <tr>
               <th>Área</th>
               <th>Comprobación</th>
-              <th>Artículo</th>
+              <th>Fuente</th>
               <th>Motor</th>
               <th>Limitación</th>
             </tr>
@@ -69,7 +69,7 @@ export function NormativeScope() {
                 <tr key={item.id}>
                   <td className="whitespace-nowrap text-muted-foreground">{item.area}</td>
                   <td>{item.name}</td>
-                  <td className="mono-value whitespace-nowrap">p. {item.articlePage}</td>
+                  <td className="mono-value whitespace-nowrap">{item.reference}</td>
                   <td>
                     <EngineCoverage item={item} />
                   </td>

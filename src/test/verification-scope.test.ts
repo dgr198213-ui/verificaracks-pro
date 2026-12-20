@@ -59,7 +59,7 @@ describe("matriz de alcance normativo", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const item of VERIFICATION_SCOPE) {
       expect(item.gap.length).toBeGreaterThan(10);
-      expect(item.articlePage).toBeGreaterThan(0);
+      expect(item.reference.length).toBeGreaterThan(5);
     }
   });
 
