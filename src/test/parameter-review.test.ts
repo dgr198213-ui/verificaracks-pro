@@ -121,7 +121,7 @@ describe("flujo de revisión de parámetros de fabricante", () => {
     );
     const commercial = {
       ...verified,
-      rightsScope: "commercial_saas_use_authorized",
+      rightsScope: "commercial_saas_use_authorized" as const,
     };
     expect(canUseAsVerifiedEvidence(verified)).toBe(true);
     expect(canUseInCommercialCalculation(commercial)).toBe(true);
