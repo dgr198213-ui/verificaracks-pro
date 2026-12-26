@@ -8,7 +8,7 @@ Cada cuenta dispone de una base IndexedDB separada por UUID de usuario en cada n
 
 ## Componentes
 
-- IndexedDB: registros locales y cola de sincronización, particionados por usuario y organizados por organización.
+- IndexedDB: registros locales y cola de sincronización, particionados por usuario y organizados por organización. La partición es lógica dentro del perfil del navegador; no cifra el contenido local ni protege frente a otra persona con acceso al mismo perfil/dispositivo.
 - Supabase Auth: identidad individual. El UUID autenticado identifica la partición local.
 - workspace_records: copia remota privada, protegida por RLS; cada fila pertenece a un usuario y a una organización.
 - JSON: exportación/importación versionada, con SHA-256 y comprobación del propietario.
@@ -19,10 +19,11 @@ Cada cuenta dispone de una base IndexedDB separada por UUID de usuario en cada n
 1. No usar user_metadata como fuente de roles o permisos.
 2. El cliente no puede cambiar owner_id para escribir como otro usuario.
 3. RLS exige usuario propietario y membresía activa en la organización.
-4. La importación rechaza copias de otra cuenta, versiones desconocidas, datos alterados o registros cuyo propietario no coincida.
+4. La importación rechaza copias de otra cuenta, versiones desconocidas, datos alterados o registros cuyo propietario no coincida; también omite IDs duplicados para no sobrescribir datos locales existentes.
 5. La base local se separa por usuario; cerrar sesión no borra automáticamente los datos locales.
 6. No incluir claves service_role en el navegador.
-7. La cola de sincronización no se ejecuta hasta completar y probar el servicio de sincronización y la política de conflictos.
+7. Los datos locales de IndexedDB no están cifrados en reposo en esta entrega; en dispositivos compartidos se debe usar un perfil de navegador/usuario del sistema operativo separado y cerrar sesión.
+8. La cola de sincronización no se ejecuta hasta completar y probar el servicio de sincronización y la política de conflictos.
 
 ## Límites de esta entrega
 
