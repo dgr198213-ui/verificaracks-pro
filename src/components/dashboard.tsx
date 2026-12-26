@@ -99,6 +99,9 @@ export function Dashboard() {
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
               Registra el fabricante y adjunta sus documentos originales.
             </p>
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">
+              Adjuntar un Excel conserva el archivo; no importa sus filas.
+            </p>
           </div>
           <div className="rounded-md border p-4">
             <span className="font-mono text-xs text-muted-foreground">02 · DOCUMENTAR</span>
