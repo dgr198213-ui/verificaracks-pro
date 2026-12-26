@@ -35,6 +35,7 @@ El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplica
 - Las cinco tablas de cálculos heredados, conflictos y auditoría quedan sin políticas y sin privilegios para clientes. En ellas, RLS deniega el acceso por defecto; no es una apertura accidental.
 - Las filas de catálogo solo se muestran si son demostrativas o tienen `is_public = true`; las escrituras de catálogo siguen reservadas a administración.
 - Las políticas de workspace exigen identidad autenticada, propietario y membresía activa.
+- El bucket privado `manufacturer-documents` exige propietario y membresía activa en las políticas de Storage; no es accesible mediante URL pública.
 - En esta primera versión, solo el creador puede consultar los metadatos de su organización. Las invitaciones y la consulta de organizaciones compartidas quedan desactivadas hasta implementar y probar autorización sin recursión RLS.
 - Las pruebas A/B verificaron que el usuario B no puede leer, insertar, actualizar ni borrar registros del usuario A. Las pruebas terminaron con `ROLLBACK`, sin datos de prueba persistentes.
 - El Security Advisor no muestra hallazgos críticos. Los cinco avisos informativos de RLS sin política corresponden a las tablas heredadas de cálculo, conflictos y auditoría deliberadamente cerradas.
