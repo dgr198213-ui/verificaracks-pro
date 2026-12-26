@@ -14,7 +14,7 @@ El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplica
 | `0003_user_workspaces_and_memberships.sql`   | Crea organizaciones, membresías iniciales, perfiles y registros remotos privados por usuario con RLS.                              |
 | `0004_rls_policy_performance.sql`            | Optimiza la evaluación de claims JWT en políticas RLS e indexa el creador de organización.                                         |
 | `0005_authenticated_catalog_readonly.sql`    | Concede lectura autenticada solo de filas demostrativas o publicadas; bloquea la escritura del catálogo desde clientes.            |
-| `0006_personal_manufacturer_storage.sql`     | Crea el bucket privado de documentos de fabricantes y políticas Storage por propietario y membresía activa.                       |
+| `0006_personal_manufacturer_storage.sql`     | Crea el bucket privado de documentos de fabricantes y políticas Storage por propietario y membresía activa.                        |
 
 ## Procedimiento para otros entornos
 
@@ -43,7 +43,6 @@ El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplica
 
 - `calculation_runs`, `calculation_checks` y `audit_log` pasan a ser append-only: ninguna fila se puede modificar ni borrar, ni siquiera con `service_role`. Si hace falta corregir un dato, se añade un registro nuevo.
 - Un documento solo puede estar `verificado` si tiene hash SHA-256.
-
 
 ## Biblioteca personal
 
