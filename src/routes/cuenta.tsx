@@ -24,7 +24,7 @@ export const Route = createFileRoute("/cuenta")({
 type Organization = { id: string; name: string; role: string };
 
 function AccountPage() {
-  const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
+  const [user, setUser] = useState<{ id: string; email: string | undefined } | null>(null);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [authLoading, setAuthLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -142,7 +142,7 @@ function AccountPage() {
       if (authMode === "signup") {
         const { data, error: authError } = await supabase.auth.signUp({ email, password });
         if (authError) throw authError;
-        if (!data.session) {
+        if (!data.session || !data.user) {
           setMessage("Cuenta creada. Revisa tu correo para confirmar la dirección antes de iniciar sesión.");
         } else {
           setUser({ id: data.user.id, email: data.user.email });
@@ -264,7 +264,7 @@ function AccountPage() {
         throw new Error("La copia incluye organizaciones en las que esta cuenta no tiene membresía activa.");
       }
       for (const record of backup.records) {
-        await saveLocalRecord(record);
+        await saveLocalRecord({ ...record, deletedAt: record.deletedAt ?? null });
         if (record.syncStatus !== "synced") {
           await enqueueSyncOperation({
             id: crypto.randomUUID(),
