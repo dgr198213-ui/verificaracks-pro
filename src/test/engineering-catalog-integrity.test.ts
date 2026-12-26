@@ -147,19 +147,14 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
     expect(canUseMaterialWithEvidence(material, new Map())).toBe(false);
   });
 
-  it(
-    "permite el uso profesional con evidencia verificada y alcance explícito",
-    () => {
+  it("permite el uso profesional con evidencia verificada y alcance explícito", () => {
       const evidenceById = materialEvidenceMap();
       expect(
         canUseMaterialWithEvidence(material, evidenceById, "professional"),
       ).toBe(true);
-    },
-  );
+  });
 
-  it(
-    "rechaza una evidencia cuyo valor no coincide aunque la clave sea correcta",
-    () => {
+  it("rechaza una evidencia cuyo valor no coincide aunque la clave sea correcta", () => {
       const evidenceById = materialEvidenceMap();
       const elasticId = materialEvidenceIds[0]!;
       evidenceById.set(
@@ -178,8 +173,7 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
         ]),
       );
       expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
-    },
-  );
+  });
 
   it("acepta valores equivalentes tras conversión de unidades", () => {
     const evidenceById = materialEvidenceMap();
