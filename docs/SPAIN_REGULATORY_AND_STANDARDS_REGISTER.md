@@ -15,13 +15,13 @@
 
 ## 2. Sistemas de almacenamiento industrial
 
-| Referencia | Materia identificada | Estado observado en catálogo | Uso previsto en el producto |
-|---|---|---|---|
-| UNE-EN 15512:2021+A1:2024 | Requisitos y principios de diseño estructural para sistemas de almacenamiento de acero ajustables | Ficha AENOR consultada; edición con A1:2024 identificada como vigente en la consulta | Referencia principal a estudiar para el motor APR, previa licencia y análisis de aplicabilidad. |
-| UNE-EN 15620:2022 | Tolerancias, deformaciones y holguras de sistemas de almacenamiento | Ficha AENOR consultada; edición 2022 identificada como vigente en la consulta | Requisitos geométricos y de interacción con equipos, cuando corresponda. |
-| UNE-EN 15629:2009 | Especificación de equipos de almacenamiento | Ficha AENOR consultada; catálogo indicaba confirmación/vigencia a 01-01-2026 | Especificación de equipos y datos de proyecto; confirmar estado antes de cada uso. |
-| UNE 58014:2025 | Referencia relacionada con validación de equipos de almacenamiento | Identificada en el catálogo como referencia relacionada; confirmar ficha, alcance y estado exactos | Investigar su aplicabilidad a procesos de validación; no extraer requisitos sin texto licenciado. |
-| UNE 58018:2022 | Inspección técnica de sistemas de almacenamiento | Ficha AENOR consultada | Referencia para estudiar flujos de inspección y documentación; requiere texto licenciado y revisión profesional. |
+| Referencia                | Materia identificada                                                                              | Estado observado en catálogo                                                                       | Uso previsto en el producto                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| UNE-EN 15512:2021+A1:2024 | Requisitos y principios de diseño estructural para sistemas de almacenamiento de acero ajustables | Ficha AENOR consultada; edición con A1:2024 identificada como vigente en la consulta               | Referencia principal a estudiar para el motor APR, previa licencia y análisis de aplicabilidad.                  |
+| UNE-EN 15620:2022         | Tolerancias, deformaciones y holguras de sistemas de almacenamiento                               | Ficha AENOR consultada; edición 2022 identificada como vigente en la consulta                      | Requisitos geométricos y de interacción con equipos, cuando corresponda.                                         |
+| UNE-EN 15629:2009         | Especificación de equipos de almacenamiento                                                       | Ficha AENOR consultada; catálogo indicaba confirmación/vigencia a 01-01-2026                       | Especificación de equipos y datos de proyecto; confirmar estado antes de cada uso.                               |
+| UNE 58014:2025            | Referencia relacionada con validación de equipos de almacenamiento                                | Identificada en el catálogo como referencia relacionada; confirmar ficha, alcance y estado exactos | Investigar su aplicabilidad a procesos de validación; no extraer requisitos sin texto licenciado.                |
+| UNE 58018:2022            | Inspección técnica de sistemas de almacenamiento                                                  | Ficha AENOR consultada                                                                             | Referencia para estudiar flujos de inspección y documentación; requiere texto licenciado y revisión profesional. |
 
 ### Fichas públicas de AENOR
 
@@ -34,11 +34,11 @@ La ficha y estado de UNE 58014:2025 deben verificarse directamente en el catálo
 
 ## 3. Firma e identidad electrónica
 
-| Fuente | Materia | Relevancia |
-|---|---|---|
-| Reglamento (UE) n.º 910/2014 (eIDAS), en su versión modificada | Identificación electrónica, servicios de confianza y firmas electrónicas | Marco europeo para distinguir tipos de firma y efectos jurídicos. |
-| Reglamento (UE) 2024/1183 | Modifica eIDAS y establece el marco europeo de identidad digital | Revisar su aplicación y calendario en cualquier integración de identidad/firma. |
-| Ley 6/2020, de 11 de noviembre | Determinados aspectos de los servicios electrónicos de confianza | Marco español complementario. |
+| Fuente                                                         | Materia                                                                  | Relevancia                                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Reglamento (UE) n.º 910/2014 (eIDAS), en su versión modificada | Identificación electrónica, servicios de confianza y firmas electrónicas | Marco europeo para distinguir tipos de firma y efectos jurídicos.               |
+| Reglamento (UE) 2024/1183                                      | Modifica eIDAS y establece el marco europeo de identidad digital         | Revisar su aplicación y calendario en cualquier integración de identidad/firma. |
+| Ley 6/2020, de 11 de noviembre                                 | Determinados aspectos de los servicios electrónicos de confianza         | Marco español complementario.                                                   |
 
 Fuentes oficiales:
 
@@ -50,11 +50,11 @@ La firma electrónica cualificada tiene el efecto jurídico previsto en eIDAS, p
 
 ## 4. Protección de datos y proveedores
 
-| Fuente | Materia | Aplicación |
-|---|---|---|
-| Reglamento (UE) 2016/679 (RGPD) | Protección de datos personales | Roles responsable/encargado, base jurídica, minimización, derechos, seguridad, retención y transferencias. |
-| Ley Orgánica 3/2018 (LOPDGDD) | Protección de datos y garantía de derechos digitales en España | Complemento nacional del RGPD. |
-| Orientaciones de la AEPD | Obligaciones de responsables y encargados, seguridad y contratos | Base para contratos de tratamiento, controles y evaluación de proveedores. |
+| Fuente                          | Materia                                                          | Aplicación                                                                                                 |
+| ------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Reglamento (UE) 2016/679 (RGPD) | Protección de datos personales                                   | Roles responsable/encargado, base jurídica, minimización, derechos, seguridad, retención y transferencias. |
+| Ley Orgánica 3/2018 (LOPDGDD)   | Protección de datos y garantía de derechos digitales en España   | Complemento nacional del RGPD.                                                                             |
+| Orientaciones de la AEPD        | Obligaciones de responsables y encargados, seguridad y contratos | Base para contratos de tratamiento, controles y evaluación de proveedores.                                 |
 
 Fuentes:
 
