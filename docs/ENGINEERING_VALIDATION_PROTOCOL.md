@@ -67,13 +67,13 @@ El registro debe conservar método de ensayo, laboratorio, fecha, probetas, lote
 
 ## 7. Estados de liberación
 
-| Estado | Significado | Uso permitido |
-|---|---|---|
-| Prototipo | Desarrollo exploratorio | Solo equipo de desarrollo; no presentar como cálculo utilizable. |
-| Experimental | Algunos casos reproducibles, validación incompleta | Pruebas internas identificadas como experimentales. |
-| Preliminar | Alcance limitado, controles y advertencias explícitos | Apoyo preliminar, sin declaración normativa ni capacidad global no comprobada. |
-| Revisado | Método, referencias y suite revisados por especialista independiente | Uso únicamente dentro del alcance y condiciones aprobadas. |
-| Retirado | Error, fuente obsoleta o alcance invalidado | No iniciar nuevas ejecuciones; preservar trazabilidad histórica. |
+| Estado       | Significado                                                          | Uso permitido                                                                  |
+| ------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Prototipo    | Desarrollo exploratorio                                              | Solo equipo de desarrollo; no presentar como cálculo utilizable.               |
+| Experimental | Algunos casos reproducibles, validación incompleta                   | Pruebas internas identificadas como experimentales.                            |
+| Preliminar   | Alcance limitado, controles y advertencias explícitos                | Apoyo preliminar, sin declaración normativa ni capacidad global no comprobada. |
+| Revisado     | Método, referencias y suite revisados por especialista independiente | Uso únicamente dentro del alcance y condiciones aprobadas.                     |
+| Retirado     | Error, fuente obsoleta o alcance invalidado                          | No iniciar nuevas ejecuciones; preservar trazabilidad histórica.               |
 
 ## 8. Bloqueos automáticos
 

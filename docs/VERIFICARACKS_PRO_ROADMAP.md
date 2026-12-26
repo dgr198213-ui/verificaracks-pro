@@ -13,16 +13,16 @@
 
 ## Estado de capacidades conocido en la línea base
 
-| Área                                           | Estado observado    | Interpretación                                                                          |
-| ---------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------- |
-| Frontend y stack TypeScript                    | Existente           | React, TanStack, Supabase y Vitest presentes en el repositorio.                         |
-| Catálogo y vocabulario de verificación         | Parcial             | Hay estructuras iniciales; falta gobierno completo de fuentes, licencias y publicación. |
-| Configurador APR y persistencia de ejecuciones | Preliminar          | APR 0.2.0 calcula larguero aislado y algunas comprobaciones; bastidor, montantes, bases y estabilidad son no evaluables. |
-| Autenticación                                  | Implementada       | Supabase Auth individual, sesión SSR/browser y rutas protegidas; falta endurecimiento operativo (MFA/recuperación y revisión completa). |
-| Autorización multiempresa y RLS                | Parcial            | Base de membresías/RLS y Storage privado con pruebas de políticas; falta completar matriz de permisos y pruebas E2E multi-organización. |
-| Biblioteca y adjuntos privados                 | Parcial            | Biblioteca personal y bucket privado; pendiente prueba E2E real de subida/descarga con sesión de usuario. |\n| Documentación controlada                       | Parcial             | Metadatos, hash y estados iniciales; falta expediente versionado, aprobación e integridad de entregables. |
-| Firma, pagos y facturación                     | Propuesto           | No se consideran implementados.                                                         |
-| Motores para otras familias                    | No implementados    | Arquitectura objetivo documentada para seis familias adicionales; no hay motores habilitados. |
+| Área                                           | Estado observado | Interpretación                                                                                                                          |
+| ---------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend y stack TypeScript                    | Existente        | React, TanStack, Supabase y Vitest presentes en el repositorio.                                                                         |
+| Catálogo y vocabulario de verificación         | Parcial          | Hay estructuras iniciales; falta gobierno completo de fuentes, licencias y publicación.                                                 |
+| Configurador APR y persistencia de ejecuciones | Preliminar       | APR 0.2.0 calcula larguero aislado y algunas comprobaciones; bastidor, montantes, bases y estabilidad son no evaluables.                |
+| Autenticación                                  | Implementada     | Supabase Auth individual, sesión SSR/browser y rutas protegidas; falta endurecimiento operativo (MFA/recuperación y revisión completa). |
+| Autorización multiempresa y RLS                | Parcial          | Base de membresías/RLS y Storage privado con pruebas de políticas; falta completar matriz de permisos y pruebas E2E multi-organización. |
+| Biblioteca y adjuntos privados                 | Parcial          | Biblioteca personal y bucket privado; pendiente prueba E2E real de subida/descarga con sesión de usuario.                               | \n  | Documentación controlada | Parcial | Metadatos, hash y estados iniciales; falta expediente versionado, aprobación e integridad de entregables. |
+| Firma, pagos y facturación                     | Propuesto        | No se consideran implementados.                                                                                                         |
+| Motores para otras familias                    | No implementados | Arquitectura objetivo documentada para seis familias adicionales; no hay motores habilitados.                                           |
 
 ## Fase 0 — saneamiento de línea base
 

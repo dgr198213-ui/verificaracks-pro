@@ -35,19 +35,19 @@ Los cálculos deben ser funciones puras o servicios deterministas separados de U
 
 Áreas lógicas previstas:
 
-| Área | Responsabilidad |
-|---|---|
-| `units` | Unidades SI, conversiones explícitas y comprobación dimensional. |
-| `materials` | Material, norma de producto, lote/origen, propiedades y evidencia. |
-| `geometry` | Nodos, barras, placas, excentricidades, sistemas de coordenadas y tolerancias. |
-| `actions` | Acciones permanentes, variables, accidentales, dinámicas y climáticas. |
-| `combinations` | Combinaciones por situación de proyecto y marco normativo aplicable. |
-| `sections` | Propiedades brutas/efectivas, clasificación y límites de aplicabilidad. |
-| `connections` | Curvas fuerza-desplazamiento o momento-rotación, rigideces y resistencias documentadas. |
-| `stability` | Imperfecciones, pandeo, modos propios y efectos de segundo orden. |
-| `solver` | Ensamblaje, restricciones, solución, convergencia y diagnóstico numérico. |
-| `validation` | Benchmarks, tolerancias, regresión y comparación independiente. |
-| `evidence` | Procedencia, licencias, ensayos, revisión, hash y ámbito de aplicación. |
+| Área           | Responsabilidad                                                                         |
+| -------------- | --------------------------------------------------------------------------------------- |
+| `units`        | Unidades SI, conversiones explícitas y comprobación dimensional.                        |
+| `materials`    | Material, norma de producto, lote/origen, propiedades y evidencia.                      |
+| `geometry`     | Nodos, barras, placas, excentricidades, sistemas de coordenadas y tolerancias.          |
+| `actions`      | Acciones permanentes, variables, accidentales, dinámicas y climáticas.                  |
+| `combinations` | Combinaciones por situación de proyecto y marco normativo aplicable.                    |
+| `sections`     | Propiedades brutas/efectivas, clasificación y límites de aplicabilidad.                 |
+| `connections`  | Curvas fuerza-desplazamiento o momento-rotación, rigideces y resistencias documentadas. |
+| `stability`    | Imperfecciones, pandeo, modos propios y efectos de segundo orden.                       |
+| `solver`       | Ensamblaje, restricciones, solución, convergencia y diagnóstico numérico.               |
+| `validation`   | Benchmarks, tolerancias, regresión y comparación independiente.                         |
+| `evidence`     | Procedencia, licencias, ensayos, revisión, hash y ámbito de aplicación.                 |
 
 No se implementará un solver 3D genérico solo por anticipación. Cada capacidad numérica se incorpora cuando exista especificación matemática, test de referencia y revisión.
 

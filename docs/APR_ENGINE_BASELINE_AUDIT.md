@@ -56,14 +56,14 @@ La resistencia de conexión comparada con el cortante máximo de una viga aislad
 
 ## 5. Riesgos y acciones recomendadas
 
-| Prioridad | Hallazgo | Acción |
-|---|---|---|
-| Alta | El nombre de la pantalla puede inducir a interpretar el resultado como capacidad APR global. | Mantener etiqueta «preliminar / elemento aislado» en cada pantalla, exportación y resultado. |
-| Alta | Los datos geométricos y de estabilidad del bastidor no intervienen aún en las comprobaciones. | Mostrar claramente qué entradas son descriptivas y cuáles participan en cada ecuación. |
-| Alta | `beamDataVerified` es una marca del cliente y no prueba por sí sola una revisión autorizada. | En servidor, resolver estado y alcance desde evidencia persistida; no confiar en booleano del navegador para elevar nivel de confianza. |
-| Media | La hipótesis de reparto 50/50 puede no corresponder a todas las configuraciones. | Mantener como hipótesis explícita y añadir distribución validada por modelo/fabricante cuando exista. |
-| Media | La ecuación de flecha requiere coherencia de unidades y esquema biapoyado/UDL. | Añadir pruebas dimensionales y benchmarks independientes de flexión, cortante y flecha. |
-| Media | Los coeficientes y límites proceden de entradas configuradas. | Registrar fuente, revisión y justificación de cada parámetro; no usar valores predeterminados como regla normativa. |
+| Prioridad | Hallazgo                                                                                      | Acción                                                                                                                                  |
+| --------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Alta      | El nombre de la pantalla puede inducir a interpretar el resultado como capacidad APR global.  | Mantener etiqueta «preliminar / elemento aislado» en cada pantalla, exportación y resultado.                                            |
+| Alta      | Los datos geométricos y de estabilidad del bastidor no intervienen aún en las comprobaciones. | Mostrar claramente qué entradas son descriptivas y cuáles participan en cada ecuación.                                                  |
+| Alta      | `beamDataVerified` es una marca del cliente y no prueba por sí sola una revisión autorizada.  | En servidor, resolver estado y alcance desde evidencia persistida; no confiar en booleano del navegador para elevar nivel de confianza. |
+| Media     | La hipótesis de reparto 50/50 puede no corresponder a todas las configuraciones.              | Mantener como hipótesis explícita y añadir distribución validada por modelo/fabricante cuando exista.                                   |
+| Media     | La ecuación de flecha requiere coherencia de unidades y esquema biapoyado/UDL.                | Añadir pruebas dimensionales y benchmarks independientes de flexión, cortante y flecha.                                                 |
+| Media     | Los coeficientes y límites proceden de entradas configuradas.                                 | Registrar fuente, revisión y justificación de cada parámetro; no usar valores predeterminados como regla normativa.                     |
 
 ## 6. Próximo trabajo de ingeniería
 

@@ -137,7 +137,7 @@ describe("motor APR preliminar", () => {
       8,
     );
     expect(result.checks.find((check) => check.code === "APR-BEAM-SHEAR")?.resistance).toBeCloseTo(
-      250 / Math.sqrt(3) * 2,
+      (250 / Math.sqrt(3)) * 2,
       8,
     );
   });
