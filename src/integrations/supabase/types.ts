@@ -8,6 +8,100 @@ export type Database = {
   };
   public: {
     Tables: {
+      organizations: {
+        Row: {
+          id: string;
+          name: string;
+          created_by: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          created_by: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      organization_members: {
+        Row: {
+          id: string;
+          organization_id: string;
+          user_id: string;
+          role: string;
+          status: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          organization_id: string;
+          user_id: string;
+          role: string;
+          status?: string;
+          created_at?: string;
+        };
+        Update: {
+          status?: string;
+        };
+        Relationships: [];
+      };
+      user_profiles: {
+        Row: {
+          user_id: string;
+          display_name: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          display_name?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          display_name?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      workspace_records: {
+        Row: {
+          id: string;
+          organization_id: string;
+          owner_id: string;
+          record_type: string;
+          payload: NonNullable<Json>;
+          local_updated_at: string;
+          server_updated_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id: string;
+          organization_id: string;
+          owner_id: string;
+          record_type: string;
+          payload: NonNullable<Json>;
+          local_updated_at: string;
+          server_updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: {
+          organization_id?: string;
+          owner_id?: string;
+          record_type?: string;
+          payload?: NonNullable<Json>;
+          local_updated_at?: string;
+          server_updated_at?: string;
+          deleted_at?: string | null;
+        };
+        Relationships: [];
+      };
       audit_log: {
         Row: {
           action: string;
