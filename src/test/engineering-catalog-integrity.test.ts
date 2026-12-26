@@ -92,7 +92,8 @@ const material: StructuralMaterial = {
 };
 
 const materialEvidenceMap = (
-  rightsScope: ManufacturerParameterEvidence["rightsScope"] = "personal_professional_use",
+  rightsScope: ManufacturerParameterEvidence["rightsScope"] =
+    "personal_professional_use",
 ) =>
   new Map<string, ManufacturerParameterEvidence>(
     materialEvidenceIds.map((id, index) => [
@@ -152,34 +153,36 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
   it(
     "permite el uso profesional con evidencia verificada y alcance explícito",
     () => {
-    const evidenceById = materialEvidenceMap();
-    expect(
-      canUseMaterialWithEvidence(material, evidenceById, "professional"),
-    ).toBe(true);
-  });
+      const evidenceById = materialEvidenceMap();
+      expect(
+        canUseMaterialWithEvidence(material, evidenceById, "professional"),
+      ).toBe(true);
+    },
+  );
 
   it(
     "rechaza una evidencia cuyo valor no coincide aunque la clave sea correcta",
     () => {
-    const evidenceById = materialEvidenceMap();
-    const elasticId = materialEvidenceIds[0]!;
-    evidenceById.set(
-      elasticId,
-      evidence(
+      const evidenceById = materialEvidenceMap();
+      const elasticId = materialEvidenceIds[0]!;
+      evidenceById.set(
         elasticId,
-        "personal_professional_use",
-        "material.elastic_modulus",
-        200,
-        "GPa",
-      ),
-    );
-    expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: "value_mismatch" }),
-      ]),
-    );
-    expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
-  });
+        evidence(
+          elasticId,
+          "personal_professional_use",
+          "material.elastic_modulus",
+          200,
+          "GPa",
+        ),
+      );
+      expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ code: "value_mismatch" }),
+        ]),
+      );
+      expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
+    },
+  );
 
   it("acepta valores equivalentes tras conversión de unidades", () => {
     const evidenceById = materialEvidenceMap();
