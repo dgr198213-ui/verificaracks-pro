@@ -233,7 +233,9 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
       throw new Error("Antes de calcular, crea tu organización desde Cuenta y espacio de trabajo.");
     }
     if (memberships.length > 1) {
-      throw new Error("Tienes varias organizaciones. Selecciona una desde Cuenta antes de calcular.");
+      throw new Error(
+        "Tienes varias organizaciones. Selecciona una desde Cuenta antes de calcular.",
+      );
     }
     const organizationId = memberships[0]!.organization_id;
 
@@ -241,7 +243,10 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
       ...data,
       runBy: typeof context.claims.email === "string" ? context.claims.email : context.userId,
     };
-    const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(client, trustedInputs);
+    const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(
+      client,
+      trustedInputs,
+    );
     const result = calculateApr(prepared);
     const runId = crypto.randomUUID();
     const configurationId = crypto.randomUUID();
