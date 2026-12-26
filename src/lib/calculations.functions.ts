@@ -1,5 +1,3 @@
-import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import {
   APR_ENGINE,
   APR_ENGINE_VERSION,
@@ -8,7 +6,7 @@ import {
   type AprInputs,
 } from "./apr-engine";
 import { databaseIdSchema } from "./domain";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -218,15 +216,16 @@ async function prepareAprCalculation(client: CalculationClient, data: AprInputs)
   return { prepared, sources: uniqueSources, isDemo, familyId: family.id as string };
 }
 
-export const executeAprCalculation = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(aprInputSchema)
-  .handler(async ({ data, context }) => {
-    const client: CalculationClient = context.supabase;
+export async function executeAprCalculation(input: AprInputs) {
+    const data = aprInputSchema.parse(input);
+    const client: CalculationClient = supabase;
+    const { data: authData, error: authError } = await client.auth.getUser();
+    const user = authData.user;
+    if (authError || !user) throw new Error("Inicia sesión para realizar un cálculo.");
     const { data: memberships, error: membershipError } = await client
       .from("organization_members")
       .select("organization_id")
-      .eq("user_id", context.userId)
+      .eq("user_id", user.id)
       .eq("status", "active");
     if (membershipError) throw new Error("No se pudieron comprobar tus organizaciones.");
     if (!memberships?.length) {
@@ -241,7 +240,7 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
 
     const trustedInputs: AprInputs = {
       ...data,
-      runBy: typeof context.claims.email === "string" ? context.claims.email : context.userId,
+      runBy: user.email ?? user.id,
     };
     const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(
       client,
@@ -315,7 +314,7 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
     const { error: saveError } = await client.from("workspace_records").insert({
       id: runId,
       organization_id: organizationId,
-      owner_id: context.userId,
+      owner_id: user.id,
       record_type: "apr_calculation",
       payload,
       local_updated_at: createdAt,
@@ -325,18 +324,19 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
     }
 
     return { id: runId, organizationId, createdAt, payload };
-  });
+}
 
-export const getCalculationRun = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ id: databaseIdSchema }))
-  .handler(async ({ data, context }) => {
-    const client: CalculationClient = context.supabase;
+export async function getCalculationRun(id: string) {
+    const recordId = databaseIdSchema.parse(id);
+    const client: CalculationClient = supabase;
+    const { data: authData, error: authError } = await client.auth.getUser();
+    const user = authData.user;
+    if (authError || !user) throw new Error("Inicia sesión para consultar este cálculo.");
     const { data: record, error } = await client
       .from("workspace_records")
       .select("payload")
-      .eq("id", data.id)
-      .eq("owner_id", context.userId)
+      .eq("id", recordId)
+      .eq("owner_id", user.id)
       .eq("record_type", "apr_calculation")
       .is("deleted_at", null)
       .maybeSingle();
@@ -358,4 +358,4 @@ export const getCalculationRun = createServerFn({ method: "GET" })
       configuration: payload.configuration ?? null,
       checks: payload.checks ?? [],
     };
-  });
+}
