@@ -1,7 +1,6 @@
 # VerificaRacks Pro — registro de ejecución del plan de independencia SaaS
 
 **Fecha:** 26-12-2026  
-**Rama:** `feat/gsa-engineering-hub-foundation`  
 **Pull request:** [#6](https://github.com/dgr198213-ui/verificaracks-pro/pull/6)
 
 ## Objetivo
