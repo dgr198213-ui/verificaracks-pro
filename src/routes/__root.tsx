@@ -15,7 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "../components/app-shell";
-import { getSiteAccess } from "../lib/gate.functions";
+import { getCurrentUser } from "../lib/auth.functions";
 
 function NotFoundComponent() {
   return (
@@ -69,9 +69,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: async ({ location }) => {
-    if (location.pathname === "/unlock" || location.pathname === "/cuenta") return;
-    const access = await getSiteAccess();
-    if (!access.configured || !access.unlocked) throw redirect({ to: "/unlock" });
+    if (location.pathname === "/cuenta") return;
+    if (location.pathname === "/unlock") throw redirect({ to: "/cuenta" });
+    try {
+      await getCurrentUser();
+    } catch {
+      throw redirect({ to: "/cuenta" });
+    }
   },
   head: () => ({
     meta: [
@@ -128,7 +132,7 @@ function RootComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
     <QueryClientProvider client={queryClient}>
-      {pathname === "/unlock" || pathname === "/cuenta" ? (
+      {pathname === "/cuenta" ? (
         <Outlet />
       ) : (
         <AppShell>
