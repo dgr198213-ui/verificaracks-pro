@@ -170,20 +170,10 @@ function AccountPage() {
     const name = String(new FormData(event.currentTarget).get("organizationName") ?? "").trim();
     try {
       const { data: organization, error: createError } = await supabase
-        .from("organizations")
-        .insert({ name, created_by: user.id })
-        .select("id, name")
+        .rpc("create_organization", { p_name: name })
         .single();
       if (createError) throw createError;
-      const { error: membershipError } = await supabase.from("organization_members").insert({
-        organization_id: organization.id,
-        user_id: user.id,
-        role: "owner",
-        status: "active",
-      });
-      if (membershipError) {
-        throw new Error("La organización se creó, pero no se pudo registrar la membresía inicial. Puedes reintentar el alta de la membresía.");
-      }
+      if (!organization) throw new Error("La operación no devolvió la organización creada.");
       await loadOrganizations(user.id);
       setActiveOrganizationId(organization.id);
       setMessage("Espacio de trabajo creado.");
