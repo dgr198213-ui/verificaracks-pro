@@ -110,9 +110,7 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
   });
 
   it("bloquea el uso profesional si los derechos son desconocidos", () => {
-    const evidenceById = new Map([
-      [materialEvidenceId, evidence(materialEvidenceId, "unknown")],
-    ]);
+    const evidenceById = new Map([[materialEvidenceId, evidence(materialEvidenceId, "unknown")]]);
     expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
       expect.arrayContaining([expect.objectContaining({ code: "rights_not_authorized" })]),
     );
