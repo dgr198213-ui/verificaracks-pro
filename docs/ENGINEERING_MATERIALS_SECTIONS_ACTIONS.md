@@ -52,3 +52,7 @@ Las combinaciones ULS/SLS requieren factores explícitos, referencia de base, si
 - Los factores de combinación deben proceder de la base normativa y criterios del proyecto que correspondan; no se infieren del tipo de sistema.
 
 Siguiente paso: conectar estos contratos con el expediente de fabricante y los datos de proyecto, manteniendo el control de procedencia y derechos antes de alimentar cualquier motor.
+
+## 6. Control de calidad del esquema
+
+La aceptación de un registro solo acredita que sus campos y dimensiones cumplen el contrato. No acredita la resistencia real del material o sección, ni la corrección de las acciones, combinaciones o interpretación normativa. La revisión de ingeniería y los benchmarks siguen siendo obligatorios antes de conectar estos datos a un motor.
