@@ -2,7 +2,7 @@
 
 ## Estado del proyecto remoto
 
-El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplicadas y registradas las migraciones `0000` a `0005`. La base se creó vacía y no contiene cuentas ni expedientes reales. Las pruebas de aislamiento A/B se ejecutaron en transacciones con `ROLLBACK`.
+El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplicadas y registradas las migraciones `0000` a `0006`. La base se creó vacía y no contiene cuentas ni expedientes reales. Las pruebas de aislamiento A/B se ejecutaron en transacciones con `ROLLBACK`.
 
 ## Historial de migraciones
 
