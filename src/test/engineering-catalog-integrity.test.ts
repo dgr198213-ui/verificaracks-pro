@@ -134,7 +134,7 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
   });
 
   it("rechaza evidencia verificada de un parámetro ajeno al material", () => {
-    const unrelatedId = materialEvidenceIds[0];
+    const unrelatedId = materialEvidenceIds[0]!;
     const evidenceById = materialEvidenceMap();
     evidenceById.set(
       unrelatedId,
