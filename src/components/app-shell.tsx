@@ -21,27 +21,34 @@ import {
   X,
 } from "lucide-react";
 
-const navigation = [
-  { path: "/", label: "Panel de control", icon: LayoutDashboard },
-  { path: "/sistemas", label: "Sistemas", icon: Boxes },
+const primaryNavigation = [
+  { path: "/", label: "Inicio", icon: LayoutDashboard },
+  { path: "/biblioteca", label: "Fabricantes y documentos", icon: Factory },
+  { path: "/configurador", label: "Cálculos", icon: Calculator },
+  { path: "/trazabilidad", label: "Revisión y trazabilidad", icon: History },
+] as const;
+
+const advancedNavigation = [
+  { path: "/sistemas", label: "Familias de sistemas", icon: Boxes },
   { path: "/modelos", label: "Modelos y componentes", icon: ComponentIcon },
   { path: "/tablas-cargas", label: "Tablas de cargas", icon: TableProperties },
-  { path: "/configurador", label: "Configurador / cálculo", icon: Calculator },
   { path: "/comparador", label: "Comparador", icon: GitCompareArrows },
-  { path: "/biblioteca", label: "Fabricantes y documentos", icon: Factory },
-  { path: "/trazabilidad", label: "Trazabilidad", icon: History },
   { path: "/cargas-previstas", label: "Peso previsto", icon: ClipboardList },
   { path: "/contradicciones", label: "Contradicciones", icon: GitCompareArrows },
   { path: "/alcance", label: "Alcance normativo", icon: ListChecks },
   { path: "/cuenta", label: "Cuenta y espacio local", icon: UserRound },
 ] as const;
 
+const navigation = [...primaryNavigation, ...advancedNavigation];
+
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hydrated = useHydrated();
   const navigate = useNavigate();
+  const visibleNavigation = advancedOpen ? navigation : primaryNavigation;
   const current =
     navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ?? navigation[0];
 
@@ -92,7 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </p>
         ) : null}
         <nav className="space-y-1" aria-label="Navegación principal">
-          {navigation.map((item) => {
+          {visibleNavigation.map((item) => {
             const active = item.path === "/" ? pathname === "/" : pathname.startsWith(item.path);
             const Icon = item.icon;
             return (
@@ -112,6 +119,15 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setAdvancedOpen((value) => !value)}
+            aria-expanded={advancedOpen}
+            title={collapsed ? "Herramientas avanzadas" : undefined}
+            className={`mt-3 flex min-h-9 w-full items-center rounded-md text-[11px] font-semibold text-sidebar-muted transition-colors hover:bg-sidebar-accent/70 hover:text-sidebar-foreground ${collapsed ? "justify-center px-2" : "px-3"}`}
+          >
+            {collapsed ? <ListChecks className="size-4" /> : advancedOpen ? "Ocultar herramientas avanzadas" : "Mostrar herramientas avanzadas"}
+          </button>
         </nav>
       </div>
 
