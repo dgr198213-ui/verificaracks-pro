@@ -13,16 +13,16 @@
 
 ## Estado de capacidades conocido en la línea base
 
-| Área | Estado observado | Interpretación |
-|---|---|---|
-| Frontend y stack TypeScript | Existente | React, TanStack, Supabase y Vitest presentes en el repositorio. |
-| Catálogo y vocabulario de verificación | Parcial | Hay estructuras iniciales; falta gobierno completo de fuentes, licencias y publicación. |
-| Configurador APR y persistencia de ejecuciones | Parcial | Existe una base de funcionalidad; no equivale a motor validado profesionalmente. |
-| Autenticación | Bloqueada para SaaS | Gate compartido; debe sustituirse por identidad individual. |
-| Autorización multiempresa y RLS | Pendiente | No se ha demostrado aislamiento entre organizaciones. |
-| Documentación controlada | Propuesta/parcial | Requiere plantillas versionadas, hash, revisiones y trazabilidad completa. |
-| Firma, pagos y facturación | Propuesto | No se consideran implementados. |
-| Motores para otras familias | Pendiente | No habilitar cálculos sin método y validación específicos. |
+| Área                                           | Estado observado    | Interpretación                                                                          |
+| ---------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------- |
+| Frontend y stack TypeScript                    | Existente           | React, TanStack, Supabase y Vitest presentes en el repositorio.                         |
+| Catálogo y vocabulario de verificación         | Parcial             | Hay estructuras iniciales; falta gobierno completo de fuentes, licencias y publicación. |
+| Configurador APR y persistencia de ejecuciones | Parcial             | Existe una base de funcionalidad; no equivale a motor validado profesionalmente.        |
+| Autenticación                                  | Bloqueada para SaaS | Gate compartido; debe sustituirse por identidad individual.                             |
+| Autorización multiempresa y RLS                | Pendiente           | No se ha demostrado aislamiento entre organizaciones.                                   |
+| Documentación controlada                       | Propuesta/parcial   | Requiere plantillas versionadas, hash, revisiones y trazabilidad completa.              |
+| Firma, pagos y facturación                     | Propuesto           | No se consideran implementados.                                                         |
+| Motores para otras familias                    | Pendiente           | No habilitar cálculos sin método y validación específicos.                              |
 
 ## Fase 0 — saneamiento de línea base
 
