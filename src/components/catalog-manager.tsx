@@ -36,6 +36,8 @@ import {
 import { downloadCsv, downloadJson, formatDate, formatNumber, parseCsv } from "../lib/export";
 import { DemoBadge, EmptyState, Notice, StatusBadge } from "./ui-kit";
 
+const catalogReadOnly = true;
+
 interface CatalogManagerProps {
   entity: CatalogEntity;
   rows: CatalogRecord[];
@@ -492,9 +494,15 @@ export function CatalogManager({
               <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">
                 {config.description}
               </p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Catálogo compartido en modo lectura. La publicación y edición requieren permisos de
+                administración.
+              </p>
             </div>
             <button
               className="button-primary"
+              disabled={catalogReadOnly}
+              title="La publicación del catálogo está reservada a administración."
               onClick={() => {
                 setMessage("");
                 setEditing("new");
@@ -588,7 +596,12 @@ export function CatalogManager({
           <strong className="text-foreground">{filtered.length}</strong> de {rows.length} registros
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button className="button-ghost min-h-8 px-2 text-xs" onClick={() => setImporting(true)}>
+          <button
+            className="button-ghost min-h-8 px-2 text-xs"
+            disabled={catalogReadOnly}
+            title="Importación reservada a administración."
+            onClick={() => setImporting(true)}
+          >
             <Upload className="size-3.5" />
             Importar
           </button>
@@ -632,7 +645,11 @@ export function CatalogManager({
           }
           action={
             !hasFilters ? (
-              <button className="button-secondary" onClick={() => setEditing("new")}>
+              <button
+                className="button-secondary"
+                disabled={catalogReadOnly}
+                onClick={() => setEditing("new")}
+              >
                 <Plus className="size-4" />
                 Añadir {config.singular}
               </button>
@@ -685,6 +702,8 @@ export function CatalogManager({
                       <div className="flex justify-end gap-1">
                         <button
                           className="icon-button"
+                          disabled={catalogReadOnly}
+                          title="Edición reservada a administración."
                           onClick={() => {
                             setMessage("");
                             setEditing(row);
@@ -695,7 +714,7 @@ export function CatalogManager({
                         </button>
                         <button
                           className="icon-button hover:text-destructive"
-                          disabled={deletion.isPending}
+                          disabled={catalogReadOnly || deletion.isPending}
                           onClick={() => {
                             setDeleteError("");
                             if (

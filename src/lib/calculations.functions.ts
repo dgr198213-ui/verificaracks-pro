@@ -8,15 +8,12 @@ import {
   type AprInputs,
 } from "./apr-engine";
 import { databaseIdSchema } from "./domain";
-import { requireUnlocked } from "./gate.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
-async function calculationClient() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  return supabaseAdmin;
-}
-
-type CalculationClient = Awaited<ReturnType<typeof calculationClient>>;
+type CalculationClient = SupabaseClient<Database>;
 type EvidenceRecord = {
   id: string;
   document_id: string | null;
@@ -222,60 +219,77 @@ async function prepareAprCalculation(client: CalculationClient, data: AprInputs)
 }
 
 export const executeAprCalculation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(aprInputSchema)
-  .handler(async ({ data }) => {
-    await requireUnlocked();
-    const client = await calculationClient();
-    const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(client, data);
-    const result = calculateApr(prepared);
-
-    const { data: configuration, error: configurationError } = await client
-      .from("configurations")
-      .insert({
-        family_id: familyId,
-        manufacturer_id: prepared.manufacturerId,
-        system_id: prepared.systemId,
-        name: prepared.configurationName,
-        inputs: prepared,
-        installation_conditions: {
-          distribution: prepared.distribution,
-          actions: prepared.actions,
-          base_plate: prepared.basePlate,
-          anchors: prepared.anchors,
-          slab: prepared.slab,
-        },
-        is_demo: isDemo,
-        created_by: prepared.runBy,
-      })
-      .select("*")
-      .single();
-    if (configurationError || !configuration)
+  .handler(async ({ data, context }) => {
+    const client: CalculationClient = context.supabase;
+    const { data: memberships, error: membershipError } = await client
+      .from("organization_members")
+      .select("organization_id")
+      .eq("user_id", context.userId)
+      .eq("status", "active");
+    if (membershipError) throw new Error("No se pudieron comprobar tus organizaciones.");
+    if (!memberships?.length) {
+      throw new Error("Antes de calcular, crea tu organización desde Cuenta y espacio de trabajo.");
+    }
+    if (memberships.length > 1) {
       throw new Error(
-        `No se pudo guardar la configuración: ${configurationError?.message ?? "error desconocido"}`,
+        "Tienes varias organizaciones. Selecciona una desde Cuenta antes de calcular.",
       );
+    }
+    const organizationId = memberships[0]!.organization_id;
 
-    const { data: run, error: runError } = await client
-      .from("calculation_runs")
-      .insert({
-        configuration_id: configuration.id,
-        engine: APR_ENGINE,
-        engine_version: APR_ENGINE_VERSION,
-        inputs: prepared,
-        // El resultado del motor es serializable; las columnas jsonb se tipan como Json.
-        results: result as unknown as NonNullable<Json>,
-        units: result.units,
-        warnings: result.warnings,
-        sources: sources as unknown as NonNullable<Json>,
-        overall_status: result.overallStatus,
-        run_by: prepared.runBy,
-      })
-      .select("*")
-      .single();
-    if (runError || !run)
-      throw new Error(`No se pudo guardar el cálculo: ${runError?.message ?? "error desconocido"}`);
+    const trustedInputs: AprInputs = {
+      ...data,
+      runBy: typeof context.claims.email === "string" ? context.claims.email : context.userId,
+    };
+    const { prepared, sources, isDemo, familyId } = await prepareAprCalculation(
+      client,
+      trustedInputs,
+    );
+    const result = calculateApr(prepared);
+    const runId = crypto.randomUUID();
+    const configurationId = crypto.randomUUID();
+    const createdAt = new Date().toISOString();
+
+    const configuration = {
+      id: configurationId,
+      family_id: familyId,
+      manufacturer_id: prepared.manufacturerId,
+      system_id: prepared.systemId,
+      name: prepared.configurationName,
+      inputs: prepared,
+      installation_conditions: {
+        distribution: prepared.distribution,
+        actions: prepared.actions,
+        base_plate: prepared.basePlate,
+        anchors: prepared.anchors,
+        slab: prepared.slab,
+      },
+      is_demo: isDemo,
+      created_by: trustedInputs.runBy,
+      created_at: createdAt,
+    };
+
+    const serializableSources = JSON.parse(JSON.stringify(sources)) as NonNullable<Json>;
+    const run = {
+      id: runId,
+      configuration_id: configurationId,
+      engine: APR_ENGINE,
+      engine_version: APR_ENGINE_VERSION,
+      inputs: prepared,
+      results: result,
+      units: result.units,
+      warnings: result.warnings,
+      sources: serializableSources,
+      overall_status: result.overallStatus,
+      run_by: trustedInputs.runBy,
+      created_at: createdAt,
+    };
 
     const checks = result.checks.map((check) => ({
-      run_id: run.id,
+      id: crypto.randomUUID(),
+      run_id: runId,
       check_code: check.code,
       check_name: check.name,
       demand: check.demand,
@@ -287,32 +301,61 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
       justification: check.justification,
       missing_data: check.missingData,
     }));
-    const { error: checksError } = await client.from("calculation_checks").insert(checks);
-    if (checksError)
-      throw new Error(
-        `El cálculo se guardó, pero fallaron sus comprobaciones: ${checksError.message}`,
-      );
 
-    return { id: run.id as string };
+    const payload = JSON.parse(
+      JSON.stringify({
+        schemaVersion: 1,
+        kind: "apr_calculation",
+        configuration,
+        run,
+        checks,
+      }),
+    ) as NonNullable<Json>;
+
+    const { error: saveError } = await client.from("workspace_records").insert({
+      id: runId,
+      organization_id: organizationId,
+      owner_id: context.userId,
+      record_type: "apr_calculation",
+      payload,
+      local_updated_at: createdAt,
+    });
+    if (saveError) {
+      throw new Error(`No se pudo guardar el cálculo en tu espacio privado: ${saveError.message}`);
+    }
+
+    return { id: runId, organizationId, createdAt, payload };
   });
 
 export const getCalculationRun = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .inputValidator(z.object({ id: databaseIdSchema }))
-  .handler(async ({ data }) => {
-    await requireUnlocked();
-    const client = await calculationClient();
-    const { data: run, error } = await client
-      .from("calculation_runs")
-      .select("*")
+  .handler(async ({ data, context }) => {
+    const client: CalculationClient = context.supabase;
+    const { data: record, error } = await client
+      .from("workspace_records")
+      .select("payload")
       .eq("id", data.id)
+      .eq("owner_id", context.userId)
+      .eq("record_type", "apr_calculation")
+      .is("deleted_at", null)
       .maybeSingle();
     if (error) throw new Error(`No se pudo consultar el cálculo: ${error.message}`);
-    if (!run) return null;
-    const [{ data: configuration }, { data: checks, error: checksError }] = await Promise.all([
-      client.from("configurations").select("*").eq("id", run.configuration_id).maybeSingle(),
-      client.from("calculation_checks").select("*").eq("run_id", run.id).order("check_code"),
-    ]);
-    if (checksError)
-      throw new Error(`No se pudieron consultar las comprobaciones: ${checksError.message}`);
-    return { run, configuration, checks: checks ?? [] };
+    if (!record) return null;
+
+    const payload = record.payload as {
+      schemaVersion?: number;
+      kind?: string;
+      configuration?: Json;
+      run?: Json;
+      checks?: Json[];
+    };
+    if (payload.schemaVersion !== 1 || payload.kind !== "apr_calculation" || !payload.run) {
+      throw new Error("El registro de cálculo tiene un formato o versión no compatible.");
+    }
+    return {
+      run: payload.run,
+      configuration: payload.configuration ?? null,
+      checks: payload.checks ?? [],
+    };
   });
