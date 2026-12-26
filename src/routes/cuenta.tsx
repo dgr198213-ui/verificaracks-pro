@@ -170,7 +170,13 @@ function AccountPage() {
     const password = String(form.get("password") ?? "");
     try {
       if (authMode === "signup") {
-        const { data, error: authError } = await supabase.auth.signUp({ email, password });
+        const { data, error: authError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).toString(),
+          },
+        });
         if (authError) throw authError;
         if (!data.session || !data.user) {
           setMessage(
