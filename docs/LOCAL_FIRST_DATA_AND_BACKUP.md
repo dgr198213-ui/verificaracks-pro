@@ -1,6 +1,6 @@
 # Almacenamiento local y copias JSON
 
-Estado: primera base técnica en rama de revisión. No desplegada.
+Estado: base técnica e interfaz inicial en rama de revisión. No desplegada.
 
 ## Objetivo
 
@@ -29,7 +29,7 @@ Cada cuenta dispone de una base IndexedDB separada por UUID de usuario en cada n
 - No se ha migrado el catálogo, las configuraciones ni los cálculos heredados a propiedad multiempresa.
 - No se ha sustituido aún el gate de contraseña compartida ni migrado todas las funciones de servidor a Auth.
 - No se ha desplegado la migración 0003 en Supabase.
-- No se ha implementado la interfaz de alta, inicio de sesión, selección de organización, exportación/importación ni sincronización automática.
+- Se ha añadido una primera interfaz de cuenta en /cuenta para alta/inicio de sesión, creación/selección de organización, registros locales y exportación/importación JSON. La sincronización automática sigue pendiente.
 - No se afirma que el aislamiento RLS esté verificado en una base desplegada.
 
 ## Secuencia pendiente
