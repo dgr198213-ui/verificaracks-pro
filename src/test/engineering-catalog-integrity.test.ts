@@ -89,9 +89,7 @@ const material: StructuralMaterial = {
   notes: "Datos ficticios exclusivos para pruebas.",
 };
 
-const materialEvidenceMap = (
-  rightsScope: RightsScope = "personal_professional_use",
-) => {
+const materialEvidenceMap = (rightsScope: RightsScope = "personal_professional_use") => {
   const values = [210, 81, 235, 0.3, 7850, 360, 1, 3];
   const units: ManufacturerParameterEvidence["unit"][] = [
     "GPa",
@@ -106,7 +104,7 @@ const materialEvidenceMap = (
   return new Map(
     materialEvidenceIds.map((id, index) => [
       id,
-      evidence(id, materialKeys[index], values[index], units[index], rightsScope),
+      evidence(id, materialKeys[index]!, values[index]!, units[index]!, rightsScope),
     ]),
   );
 };
@@ -158,30 +156,30 @@ describe("integridad del catálogo técnico", () => {
 
   it("rechaza valores documentados distintos", () => {
     const evidenceById = materialEvidenceMap();
-    const id = materialEvidenceIds[0];
-    evidenceById.set(id, evidence(id, materialKeys[0], 200, "GPa"));
+    const id = materialEvidenceIds[0]!;
+    evidenceById.set(id, evidence(id, materialKeys[0]!, 200, "GPa"));
     expectIssue(evidenceById, "value_mismatch");
     expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
   });
 
   it("acepta valores equivalentes tras convertir unidades", () => {
     const evidenceById = materialEvidenceMap();
-    const id = materialEvidenceIds[0];
-    evidenceById.set(id, evidence(id, materialKeys[0], 210000, "MPa"));
+    const id = materialEvidenceIds[0]!;
+    evidenceById.set(id, evidence(id, materialKeys[0]!, 210000, "MPa"));
     expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(true);
   });
 
   it("rechaza unidades de dimensión incompatible", () => {
     const evidenceById = materialEvidenceMap();
-    const id = materialEvidenceIds[0];
-    evidenceById.set(id, evidence(id, materialKeys[0], 210, "kN"));
+    const id = materialEvidenceIds[0]!;
+    evidenceById.set(id, evidence(id, materialKeys[0]!, 210, "kN"));
     expectIssue(evidenceById, "unit_mismatch");
     expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
   });
 
   it("rechaza evidencias de parámetros ajenos", () => {
     const evidenceById = materialEvidenceMap();
-    const id = materialEvidenceIds[0];
+    const id = materialEvidenceIds[0]!;
     evidenceById.set(id, evidence(id, "beam.inertia_y", 12, "cm4"));
     expectIssue(evidenceById, "parameter_mismatch");
     expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
