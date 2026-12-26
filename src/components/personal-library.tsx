@@ -680,7 +680,7 @@ export function PersonalLibrary() {
           </li>
         </ol>
         <p className="mt-3 rounded-md bg-muted/50 p-3 text-xs leading-5 text-muted-foreground">
-          Importante: adjuntar un Excel lo conserva como documento. No importa sus filas ni crea registros. La importación Excel todavía debe incorporarse.
+          Adjuntar un Excel lo conserva como documento. Todavía no importa sus filas.
         </p>
       </section>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3 text-sm">
