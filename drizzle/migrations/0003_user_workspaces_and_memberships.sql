@@ -138,3 +138,38 @@ CREATE POLICY workspace_records_delete_owner_member ON public.workspace_records
 
 COMMENT ON TABLE public.workspace_records IS
   'Copia sincronizable de registros privados del usuario; la fuente local principal permanece en IndexedDB.';
+
+-- Crea organización y primera membresía en una sola transacción. SECURITY INVOKER
+-- mantiene RLS activo; auth.uid() procede del JWT, nunca de parámetros del cliente.
+CREATE FUNCTION public.create_organization(p_name text)
+RETURNS TABLE (id uuid, name text)
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  created_organization_id uuid;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+  IF length(trim(p_name)) NOT BETWEEN 2 AND 160 THEN
+    RAISE EXCEPTION 'Organization name must contain 2 to 160 characters';
+  END IF;
+
+  INSERT INTO public.organizations (name, created_by)
+  VALUES (trim(p_name), auth.uid())
+  RETURNING organizations.id INTO created_organization_id;
+
+  INSERT INTO public.organization_members (organization_id, user_id, role, status)
+  VALUES (created_organization_id, auth.uid(), 'owner', 'active');
+
+  RETURN QUERY
+  SELECT organization_row.id, organization_row.name
+  FROM public.organizations AS organization_row
+  WHERE organization_row.id = created_organization_id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.create_organization(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_organization(text) TO authenticated;
