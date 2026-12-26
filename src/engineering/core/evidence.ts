@@ -110,9 +110,9 @@ export function canUseAsVerifiedEvidence(evidence: ManufacturerParameterEvidence
     evidence.sourceSha256 !== null &&
     evidence.verifiedBy !== null &&
     evidence.verifiedAt !== null &&
-    evidence.reviewedBy !== null &&
-    evidence.reviewedAt !== null &&
-    evidence.reviewNotes !== null
+    typeof evidence.reviewedBy === "string" &&
+    typeof evidence.reviewedAt === "string" &&
+    typeof evidence.reviewNotes === "string"
   );
 }
 
