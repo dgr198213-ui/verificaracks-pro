@@ -11,12 +11,26 @@ import type { StructuralMaterial } from "../engineering/core/materials";
 import type { StructuralSection } from "../engineering/core/sections";
 
 const manufacturerId = "10000000-0000-0000-0000-0000000000c1";
-const materialEvidenceId = "10000000-0000-0000-0000-0000000000c2";
+const materialEvidenceKeys = [
+  "material.elastic_modulus",
+  "material.shear_modulus",
+  "material.yield_strength",
+  "material.poisson_ratio",
+  "material.density",
+  "material.ultimate_strength",
+  "material.thickness_min",
+  "material.thickness_max",
+];
+const materialEvidenceIds = materialEvidenceKeys.map(
+  (_, index) => `10000000-0000-0000-0000-${String(index + 10).padStart(12, "0")}`,
+);
+const materialEvidenceId = materialEvidenceIds[2];
 const sectionEvidenceId = "10000000-0000-0000-0000-0000000000c3";
 
 const evidence = (
   id: string,
   rightsScope: ManufacturerParameterEvidence["rightsScope"] = "personal_professional_use",
+  parameterKey = "material.yield_strength",
 ): ManufacturerParameterEvidence => ({
   id,
   manufacturerId,
@@ -24,7 +38,7 @@ const evidence = (
   systemFamilyCode: "APR",
   systemModel: "Modelo de ensayo",
   componentCode: "COMP-01",
-  parameterKey: "material.yield_strength",
+  parameterKey,
   parameterValue: 235,
   unit: "MPa",
   originalValue: "235 MPa",
@@ -64,12 +78,23 @@ const material: StructuralMaterial = {
   yieldStrength: { value: 235, unit: "MPa" },
   ultimateStrength: { value: 360, unit: "MPa" },
   thicknessRange: { min: { value: 1, unit: "mm" }, max: { value: 3, unit: "mm" } },
-  sourceEvidenceIds: [materialEvidenceId],
+  sourceEvidenceIds: materialEvidenceIds,
   verificationStatus: "verified",
   verifiedBy: "Revisor técnico",
   verifiedAt: "2026-12-26T16:00:00Z",
   notes: "Datos ficticios exclusivos para pruebas.",
 };
+
+
+const materialEvidenceMap = (
+  rightsScope: ManufacturerParameterEvidence["rightsScope"] = "personal_professional_use",
+) =>
+  new Map(
+    materialEvidenceIds.map((id, index) => [
+      id,
+      evidence(id, rightsScope, materialEvidenceKeys[index]),
+    ]),
+  );
 
 const section: StructuralSection = {
   id: "10000000-0000-0000-0000-0000000000c5",
@@ -105,12 +130,12 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
   });
 
   it("permite el uso profesional con evidencia verificada y alcance explícito", () => {
-    const evidenceById = new Map([[materialEvidenceId, evidence(materialEvidenceId)]]);
+    const evidenceById = materialEvidenceMap();
     expect(canUseMaterialWithEvidence(material, evidenceById, "professional")).toBe(true);
   });
 
   it("bloquea el uso profesional si los derechos son desconocidos", () => {
-    const evidenceById = new Map([[materialEvidenceId, evidence(materialEvidenceId, "unknown")]]);
+    const evidenceById = materialEvidenceMap("unknown");
     expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
       expect.arrayContaining([expect.objectContaining({ code: "rights_not_authorized" })]),
     );
@@ -118,16 +143,12 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
   });
 
   it("bloquea el uso comercial sin permiso SaaS explícito", () => {
-    const evidenceById = new Map([
-      [materialEvidenceId, evidence(materialEvidenceId, "personal_professional_use")],
-    ]);
+    const evidenceById = materialEvidenceMap("personal_professional_use");
     expect(canUseMaterialWithEvidence(material, evidenceById, "commercial")).toBe(false);
   });
 
   it("permite uso comercial solo con alcance autorizado", () => {
-    const evidenceById = new Map([
-      [materialEvidenceId, evidence(materialEvidenceId, "commercial_saas_use_authorized")],
-    ]);
+    const evidenceById = materialEvidenceMap("commercial_saas_use_authorized");
     expect(canUseMaterialWithEvidence(material, evidenceById, "commercial")).toBe(true);
   });
 
@@ -145,7 +166,7 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
 
   it("comprueba que el perfil utiliza el material enlazado", () => {
     const evidenceById = new Map([
-      [materialEvidenceId, evidence(materialEvidenceId)],
+      ...materialEvidenceMap(),
       [sectionEvidenceId, evidence(sectionEvidenceId)],
     ]);
     expect(canUseSectionAndMaterialWithEvidence(section, material, evidenceById)).toBe(true);
@@ -159,7 +180,7 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
   });
 
   it("bloquea una sección si falta evidencia de sus propiedades", () => {
-    const evidenceById = new Map([[materialEvidenceId, evidence(materialEvidenceId)]]);
+    const evidenceById = materialEvidenceMap();
     expect(canUseSectionWithEvidence(section, evidenceById)).toBe(false);
   });
 });
