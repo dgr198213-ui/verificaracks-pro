@@ -5,7 +5,6 @@ import {
   Calculator,
   CheckCircle2,
   FileText,
-  FlaskConical,
   GitCompareArrows,
   PackageSearch,
   ShieldAlert,
@@ -200,7 +199,8 @@ export function Dashboard() {
             <CheckCircle2 className="size-3.5 text-success-foreground" />
             Datos con procedencia
           </span>
-        </div>\n      </section>
+        </div>
+      </section>
     </div>
   );
 }
