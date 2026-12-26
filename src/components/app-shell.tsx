@@ -125,7 +125,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               Persistencia activa
             </div>
             <p className="mt-1.5 text-[11px] leading-5 text-sidebar-muted">
-              IndexedDB conserva tu espacio local por usuario. La sincronización en nube se habilitará con controles de organización.
+              IndexedDB conserva tu espacio local por usuario. La sincronización en nube se
+              habilitará con controles de organización.
             </p>
           </div>
         ) : null}
