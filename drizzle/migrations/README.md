@@ -13,22 +13,26 @@ El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplica
 | `0002_document_provenance_and_conflicts.sql` | Añade procedencia documental, hash SHA-256, restricciones de estados, auditoría append-only y contradicciones.                     |
 | `0003_user_workspaces_and_memberships.sql`   | Crea organizaciones, membresías iniciales, perfiles y registros remotos privados por usuario con RLS.                              |
 | `0004_rls_policy_performance.sql`            | Optimiza la evaluación de claims JWT en políticas RLS e indexa el creador de organización.                                         |
+| `0005_authenticated_catalog_readonly.sql`    | Concede lectura autenticada solo de filas demostrativas o publicadas; bloquea la escritura del catálogo desde clientes.           |
 
 ## Procedimiento para otros entornos
 
 1. Crear un proyecto de staging separado. No reutilizar el proyecto Supabase ajeno identificado en la auditoría.
 2. Aplicar `0000`, `0001`, `0002`, `0003` y `0004`, en ese orden.
 3. La migración `0000` elimina sus políticas históricas y revoca el acceso de `anon` y `authenticated` antes de terminar; `0001` repite el cierre como defensa en profundidad.
-4. Tras aplicar, comprobar privilegios, RLS y políticas. No basta con comprobar que las tablas existen.
-5. Ejecutar pruebas negativas con dos usuarios y dos organizaciones antes de conectar la aplicación.
-6. Hacer una copia de seguridad antes de cualquier cambio posterior.
+4. Aplicar `0005` para permitir lectura autenticada del catálogo compartido. Las filas reales permanecen privadas hasta que administración las publique con `is_public = true`.
+5. Las tablas `configurations`, `calculation_runs`, `calculation_checks`, `data_conflicts` y `audit_log` siguen cerradas a clientes. Los nuevos cálculos se guardan en `workspace_records` bajo RLS.
+6. Tras aplicar, comprobar privilegios, RLS y políticas. No basta con comprobar que las tablas existen.
+7. Ejecutar pruebas negativas con dos usuarios y dos organizaciones antes de conectar la aplicación.
+8. Hacer una copia de seguridad antes de cualquier cambio posterior.
 
 ## Verificación aplicada en el proyecto nuevo
 
 - RLS está habilitado en las 16 tablas del esquema `public`.
 - `anon` no tiene privilegios de tabla en `public`.
-- `authenticated` solo tiene privilegios en las cuatro tablas nuevas: `organizations`, `organization_members`, `user_profiles` y `workspace_records`.
-- Las 12 tablas heredadas del catálogo, cálculos y auditoría quedan sin políticas y sin privilegios para clientes. En ellas, RLS deniega el acceso por defecto; no es una apertura accidental.
+- `authenticated` tiene privilegios de propietario sobre las cuatro tablas nuevas: `organizations`, `organization_members`, `user_profiles` y `workspace_records`, y solo `SELECT` sobre siete tablas del catálogo técnico.
+- Las tablas de cálculo heredadas, conflictos y auditoría quedan sin políticas y sin privilegios para clientes. En ellas, RLS deniega el acceso por defecto; no es una apertura accidental.
+- Las filas de catálogo solo se muestran si son demostrativas o tienen `is_public = true`; las escrituras de catálogo siguen reservadas a administración.
 - Las políticas de workspace exigen identidad autenticada, propietario y membresía activa.
 - En esta primera versión, solo el creador puede consultar los metadatos de su organización. Las invitaciones y la consulta de organizaciones compartidas quedan desactivadas hasta implementar y probar autorización sin recursión RLS.
 - Las pruebas A/B verificaron que el usuario B no puede leer, insertar, actualizar ni borrar registros del usuario A. Las pruebas terminaron con `ROLLBACK`, sin datos de prueba persistentes.
