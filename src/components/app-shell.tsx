@@ -52,7 +52,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const advancedVisible = advancedOpen || advancedPathActive;
   const visibleNavigation = advancedVisible ? navigation : primaryNavigation;
   const current =
-    navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ?? { label: "Inicio" };
+    navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ??
+    { label: "Inicio" };
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
