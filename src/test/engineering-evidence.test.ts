@@ -70,6 +70,9 @@ describe("contrato de evidencia de parámetros de fabricante", () => {
       verificationStatus: "verified",
       verifiedBy: "Revisor técnico",
       verifiedAt: "2026-12-26T16:00:00Z",
+      reviewedBy: "Revisor técnico",
+      reviewedAt: "2026-12-26T16:00:00Z",
+      reviewNotes: "Dato contrastado con la fuente original.",
     });
     expect(canUseAsVerifiedEvidence(parsed)).toBe(true);
     expect(canUseInCommercialCalculation(parsed)).toBe(false);
@@ -81,6 +84,9 @@ describe("contrato de evidencia de parámetros de fabricante", () => {
       verificationStatus: "verified",
       verifiedBy: "Revisor técnico",
       verifiedAt: "2026-12-26T16:00:00Z",
+      reviewedBy: "Revisor técnico",
+      reviewedAt: "2026-12-26T16:00:00Z",
+      reviewNotes: "Dato contrastado con la fuente original.",
       rightsScope: "commercial_saas_use_authorized",
     });
     expect(canUseAsVerifiedEvidence(parsed)).toBe(true);
@@ -103,6 +109,9 @@ describe("contrato de evidencia de parámetros de fabricante", () => {
       verificationStatus: "verified",
       verifiedBy: "Revisor técnico",
       verifiedAt: "2026-12-26T16:00:00Z",
+      reviewedBy: "Revisor técnico",
+      reviewedAt: "2026-12-26T16:00:00Z",
+      reviewNotes: "Dato contrastado con la fuente original.",
       rightsScope: "unknown",
     });
     expect(canUseAsVerifiedEvidence(parsed)).toBe(true);
