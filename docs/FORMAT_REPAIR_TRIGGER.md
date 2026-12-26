@@ -1,1 +1,0 @@
-Temporary trigger for the one-time documentation formatting workflow. This file is removed after the repair.
