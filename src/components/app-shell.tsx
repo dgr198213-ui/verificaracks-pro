@@ -9,7 +9,6 @@ import {
   GitCompareArrows,
   History,
   LayoutDashboard,
-  LibraryBig,
   ListChecks,
   ClipboardList,
   Menu,
