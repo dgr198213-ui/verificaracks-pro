@@ -62,6 +62,11 @@ function toBase64(bytes: Uint8Array): string {
 function fromBase64(value: string): Uint8Array {
   return Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
 }
+function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer as ArrayBuffer;
+}
 async function deriveEncryptionKey(passphrase: string, salt: Uint8Array, iterations: number) {
   if (passphrase.length < 12)
     throw new Error("La contraseña de cifrado debe tener al menos 12 caracteres.");
@@ -73,7 +78,7 @@ async function deriveEncryptionKey(passphrase: string, salt: Uint8Array, iterati
     ["deriveKey"],
   );
   return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    { name: "PBKDF2", salt: asArrayBuffer(salt), iterations, hash: "SHA-256" },
     material,
     { name: "AES-GCM", length: 256 },
     false,
@@ -110,7 +115,7 @@ export async function createJsonBackup(
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveEncryptionKey(passphrase, salt, PBKDF2_ITERATIONS);
-  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv: asArrayBuffer(iv) }, key, plaintext);
   return JSON.stringify(
     {
       format: "verificaracks-pro-encrypted-backup",
@@ -155,9 +160,9 @@ export async function parseJsonBackup(
         envelope.iterations,
       );
       const decrypted = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: fromBase64(envelope.iv) },
+        { name: "AES-GCM", iv: asArrayBuffer(fromBase64(envelope.iv)) },
         key,
-        fromBase64(envelope.ciphertext),
+        asArrayBuffer(fromBase64(envelope.ciphertext)),
       );
       parsed = JSON.parse(new TextDecoder().decode(decrypted)) as unknown;
     } catch {
