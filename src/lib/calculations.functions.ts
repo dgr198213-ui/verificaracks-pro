@@ -316,7 +316,7 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
       throw new Error(`No se pudo guardar el cálculo en tu espacio privado: ${saveError.message}`);
     }
 
-    return { id: runId, organizationId, createdAt };
+    return { id: runId, organizationId, createdAt, payload };
   });
 
 export const getCalculationRun = createServerFn({ method: "GET" })
