@@ -13,8 +13,7 @@ remoto y documentar el impacto antes de ejecutar cualquiera.
 ## Cómo aplicarlas
 
 1. Hacerlo primero en un proyecto de Supabase de **staging**, nunca directamente en producción.
-2. Aplicar `0000`, `0001`, `0002` y `0003` **en este orden**. Entre `0000` y `0001` el proyecto
-   queda con acceso anónimo abierto; no debe haber datos reales ni haberse expuesto la URL en ese intervalo.
+2. Aplicar `0000`, `0001`, `0002` y `0003` **en este orden**. La migración `0000` ahora elimina sus políticas históricas y revoca el acceso de `anon` y `authenticated` antes de terminar; `0001` repite el cierre como defensa en profundidad.
 3. Antes de aplicar, comprobar que el remoto está vacío:
 
    ```sql
