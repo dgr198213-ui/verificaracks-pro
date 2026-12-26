@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  canRedistributeSourceContent,
   canUseAsVerifiedEvidence,
+  canUseInCommercialCalculation,
   manufacturerParameterEvidenceSchema,
 } from "../engineering/core/evidence";
 
@@ -62,7 +64,7 @@ describe("contrato de evidencia de parámetros de fabricante", () => {
     expect(parsed.success).toBe(false);
   });
 
-  it("permite verificar solo con trazabilidad completa y derechos conocidos", () => {
+  it("separa la verificación técnica del permiso de uso comercial", () => {
     const parsed = manufacturerParameterEvidenceSchema.parse({
       ...pendingEvidence,
       verificationStatus: "verified",
@@ -70,16 +72,40 @@ describe("contrato de evidencia de parámetros de fabricante", () => {
       verifiedAt: "2026-12-26T16:00:00Z",
     });
     expect(canUseAsVerifiedEvidence(parsed)).toBe(true);
+    expect(canUseInCommercialCalculation(parsed)).toBe(false);
   });
 
-  it("no permite elevar a verificado con derechos desconocidos", () => {
-    const parsed = manufacturerParameterEvidenceSchema.safeParse({
+  it("permite cálculo comercial solo con autorización SaaS explícita", () => {
+    const parsed = manufacturerParameterEvidenceSchema.parse({
+      ...pendingEvidence,
+      verificationStatus: "verified",
+      verifiedBy: "Revisor técnico",
+      verifiedAt: "2026-12-26T16:00:00Z",
+      rightsScope: "commercial_saas_use_authorized",
+    });
+    expect(canUseAsVerifiedEvidence(parsed)).toBe(true);
+    expect(canUseInCommercialCalculation(parsed)).toBe(true);
+  });
+
+  it("solo permite redistribuir contenido fuente con permiso específico", () => {
+    const personal = manufacturerParameterEvidenceSchema.parse(pendingEvidence);
+    const redistribution = manufacturerParameterEvidenceSchema.parse({
+      ...pendingEvidence,
+      rightsScope: "redistribution_permitted",
+    });
+    expect(canRedistributeSourceContent(personal)).toBe(false);
+    expect(canRedistributeSourceContent(redistribution)).toBe(true);
+  });
+
+  it("permite verificar técnicamente una fuente aunque los derechos comerciales sean desconocidos", () => {
+    const parsed = manufacturerParameterEvidenceSchema.parse({
       ...pendingEvidence,
       verificationStatus: "verified",
       verifiedBy: "Revisor técnico",
       verifiedAt: "2026-12-26T16:00:00Z",
       rightsScope: "unknown",
     });
-    expect(parsed.success).toBe(false);
+    expect(canUseAsVerifiedEvidence(parsed)).toBe(true);
+    expect(canUseInCommercialCalculation(parsed)).toBe(false);
   });
 });
