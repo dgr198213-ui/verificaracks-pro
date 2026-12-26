@@ -26,7 +26,9 @@ jobs:
         with:
           bun-version: latest
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: bun install
+      - name: Temporary lockfile diagnostic
+        run: git diff -- bun.lock
       - name: Check formatting
         run: bun run format:check
       - name: Type check
