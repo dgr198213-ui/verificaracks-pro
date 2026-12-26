@@ -24,6 +24,7 @@ type TechnicalDocument = {
   sizeBytes: number;
   sha256: string;
   createdAt: string;
+  verificationStatus: string;
 };
 type Organization = { id: string; name: string };
 
@@ -61,12 +62,14 @@ export function PersonalLibrary() {
   const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
+    let resolvedUserId = userId;
     try {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) throw sessionError;
       const user = sessionData.session?.user;
       if (!user) throw new Error("Inicia sesión para abrir tu biblioteca personal.");
       setUserId(user.id);
+      resolvedUserId = user.id;
 
       const { data: memberships, error: membershipError } = await supabase
         .from("organization_members")
@@ -118,9 +121,9 @@ export function PersonalLibrary() {
       setDocuments(documentRows.map((row) => ({ id: row.id, ...payloadOf<Omit<TechnicalDocument, "id">>(row) })));
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "No se pudo cargar la biblioteca.";
-      if (userId) {
+      if (resolvedUserId) {
         try {
-          const localRows = await listLocalRecords(userId);
+          const localRows = await listLocalRecords(resolvedUserId);
           const manufacturerRows = localRows.filter((row) => row.recordType === "manufacturer" && !row.deletedAt);
           const documentRows = localRows.filter((row) => row.recordType === "manufacturer_document" && !row.deletedAt);
           setManufacturers(manufacturerRows.map((row) => ({ id: row.id, ...payloadOf<Omit<Manufacturer, "id">>(row) })));
