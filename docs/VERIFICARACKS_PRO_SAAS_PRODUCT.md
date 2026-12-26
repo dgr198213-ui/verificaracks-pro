@@ -17,18 +17,21 @@ La captación de organizaciones piloto y primeros clientes se realizará de form
 ## 2. Segmentos y propuesta de valor
 
 ### Ingeniero independiente
+
 - Espacio de trabajo individual, proyectos propios y archivo técnico.
 - Acceso a catálogo y motores habilitados.
 - Pago por proyecto o plan profesional.
 - Posibilidad de incorporar colaboradores puntuales y gestionar su propia firma.
 
 ### Empresa de ingeniería / instaladora
+
 - Organización multiusuario, roles y equipos.
 - Proyectos compartidos, revisión y aprobación interna.
 - Plantillas, documentación corporativa y auditoría.
 - Suscripción por organización y capacidad adicional por proyecto/uso.
 
 ### Propuesta de valor
+
 - Reducir duplicación de introducción de datos y documentación.
 - Hacer reproducibles los cálculos y visibles sus hipótesis.
 - Mantener la relación entre componentes, fuentes, revisiones y resultados.
@@ -38,6 +41,7 @@ La captación de organizaciones piloto y primeros clientes se realizará de form
 ## 3. Alcance funcional
 
 ### 3.1 Núcleo de plataforma
+
 1. Identidad, inicio/cierre de sesión, recuperación y MFA.
 2. Organizaciones, miembros, invitaciones, roles y permisos por proyecto.
 3. Espacios de trabajo y expedientes.
@@ -45,7 +49,9 @@ La captación de organizaciones piloto y primeros clientes se realizará de form
 5. Auditoría de acciones relevantes, notificaciones y administración.
 
 ### 3.2 Expediente de ingeniería
+
 Cada expediente contendrá como mínimo:
+
 - Identificador, código documental, cliente y emplazamiento.
 - Organización propietaria y responsables.
 - Familia de sistema, fabricante, modelo y componentes.
@@ -61,7 +67,9 @@ Estados orientativos: borrador, incompleto, configurado, calculado, con incidenc
 Una modificación que afecte a entradas, hipótesis, geometría, componentes, fuentes o motor genera una nueva revisión del expediente y deja obsoleta la aprobación anterior. Los documentos firmados no se sobrescriben.
 
 ### 3.3 Biblioteca técnica
+
 Reutilizar y ampliar el catálogo actual:
+
 - Fabricantes, familias, modelos/series y componentes.
 - Geometría, materiales y propiedades mecánicas.
 - Tablas de cargas declaradas.
@@ -72,7 +80,9 @@ Reutilizar y ampliar el catálogo actual:
 Estados de fiabilidad existentes: pendiente, en_revision, documentado_no_validado, verificado, contradictorio, estimado y rechazado. Solo `verificado` puede alimentar una comprobación que requiera datos verificados, y siempre dentro del alcance documentado. La verificación de una fuente no implica que cualquier aplicación del dato sea válida.
 
 ### 3.4 Familias y motores
+
 Familias objetivo:
+
 - Convencional / APR.
 - Compactación.
 - Cantilever.
@@ -86,6 +96,7 @@ Cada familia tendrá un adaptador y un método versionado independiente. No se t
 Cada ejecución conservará instantánea de entradas, unidades, hipótesis, fuentes, versión de motor, resultados, comprobaciones, advertencias, usuario y fecha. Los resultados no se recalcularán silenciosamente al cambiar el catálogo o el motor.
 
 ### 3.5 Diseño y documentación
+
 - Configuración geométrica y representación de planta/alzado.
 - Despiece y cantidades con unidades y procedencia.
 - Memoria técnica y anexos desde plantillas versionadas.
@@ -96,9 +107,11 @@ Cada ejecución conservará instantánea de entradas, unidades, hipótesis, fuen
 La representación gráfica no equivale a una comprobación estructural. Las cantidades derivadas se distinguirán de las revisadas manualmente.
 
 ### 3.6 Firma y emisión
+
 La plataforma integrará el flujo de firma, pero no desarrollará una autoridad de certificación propia ni almacenará claves privadas de los profesionales.
 
 Capacidades:
+
 - Preparar el paquete documental y fijar su hash.
 - Invitar a firmantes y recoger identidad, consentimiento y evidencias del proveedor.
 - Integrarse con proveedores de firma y certificados externos mediante adaptadores.
@@ -112,9 +125,11 @@ La interfaz distinguirá firma electrónica simple, avanzada y cualificada segú
 ## 4. Arquitectura técnica objetivo
 
 ### 4.1 Principio de evolución
+
 Mantener React, TypeScript, TanStack Start/Router, TanStack Query, Zod, Supabase/PostgreSQL y Vitest. Evolucionar el repositorio como monolito modular. No introducir microservicios hasta que carga, disponibilidad o independencia de despliegue lo justifiquen.
 
 ### 4.2 Capas
+
 - **UI:** panel, expedientes, editor, biblioteca y revisión (React + TanStack Router).
 - **Aplicación:** casos de uso, validación y autorización (TanStack Start server functions + Zod).
 - **Identidad:** sesión, MFA y recuperación (Supabase Auth).
@@ -127,12 +142,15 @@ Mantener React, TypeScript, TanStack Start/Router, TanStack Query, Zod, Supabase
 - **Operación:** logs, métricas, alertas y auditoría (logging estructurado y monitorización).
 
 ### 4.3 Módulos de dominio
+
 `identity`, `organizations`, `projects`, `catalog`, `engineering`, `calculation`, `verification`, `documents`, `signatures`, `billing`, `audit`, `notifications`.
 
 Cada módulo expondrá servicios/casos de uso y esquemas de entrada/salida. La UI no accederá directamente a tablas sensibles ni decidirá permisos. Los motores de cálculo serán funciones puras sin dependencia de React, Supabase ni proveedor de firma.
 
 ### 4.4 Modelo multiempresa
+
 Entidades principales propuestas:
+
 - `profiles`: identidad de aplicación vinculada a Auth.
 - `organizations`: espacio personal o empresa.
 - `organization_members`: usuario, organización, rol y estado.
@@ -149,6 +167,7 @@ Entidades principales propuestas:
 Las tablas compartidas del catálogo global se separarán lógicamente de los datos privados de cada organización. Una entidad global publicada deberá tener propietario/editorial, procedencia, derechos y estado de publicación; las aportaciones privadas no se compartirán por defecto.
 
 ### 4.5 Seguridad y aislamiento
+
 - Sustituir el acceso actual por contraseña compartida (`SITE_PASSWORD`) por autenticación individual.
 - Eliminar la dependencia del gate compartido para autorizar operaciones SaaS.
 - Aplicar RLS por organización y permisos de proyecto, con pruebas negativas de acceso cruzado.
@@ -164,6 +183,7 @@ Las tablas compartidas del catálogo global se separarán lógicamente de los da
 **Bloqueo de producción:** el estado actual documenta un gate de contraseña compartida y funciones de servidor que usan el cliente Supabase con service role (bypass RLS). No habilitar usuarios externos ni datos reales multiempresa hasta sustituir ese modelo y demostrar aislamiento efectivo. La migración de bloqueo de acceso público indicada en README sigue pendiente de revisión/aplicación; no aplicarla sin verificar el entorno y las rutas de acceso.
 
 ### 4.6 Integridad y trazabilidad
+
 - Revisiones inmutables para cálculos y documentos emitidos.
 - Hash SHA-256 de archivos y entregables.
 - Versionado semántico de motores y plantillas.
@@ -177,6 +197,7 @@ Las tablas compartidas del catálogo global se separarán lógicamente de los da
 Las integraciones con herramientas de terceros se realizarán mediante API o exportaciones versionadas, permisos explícitos y contratos de datos documentados. El núcleo de ingeniería no asumirá funciones comerciales específicas de un cliente ni mezclará expedientes, tarifas o datos privados de organizaciones distintas.
 
 ### Servicios externos
+
 - Firma: proveedores compatibles con niveles de firma requeridos en la UE.
 - Pagos: proveedor de servicios de pago con soporte de suscripciones, pagos únicos y webhooks.
 - Correo: invitaciones, avisos de revisión y firma.
@@ -188,6 +209,7 @@ Los proveedores concretos se seleccionarán tras comparar cumplimiento, costes, 
 ## 6. Modelo comercial
 
 ### 6.1 Estructura de oferta
+
 - **Profesional:** ingeniero independiente; suscripción individual; usuario, biblioteca, proyectos y cuota mensual.
 - **Proyecto:** profesional ocasional; pago por expediente; acceso temporal a un proyecto y entregables.
 - **Empresa:** equipos; suscripción por organización o puestos; miembros, roles, colaboración, auditoría y cuota de uso.
@@ -198,7 +220,9 @@ Complementos facturables potenciales: proyectos adicionales, almacenamiento extr
 No fijar precios hasta medir coste real de almacenamiento, cómputo, soporte, firma, pagos y adquisición de clientes.
 
 ### 6.2 Recomendación de monetización
+
 Modelo híbrido:
+
 - Suscripción para acceso, colaboración y herramientas.
 - Pago por proyecto o créditos para profesionales esporádicos y consumos extraordinarios.
 - Plan empresarial para multiusuario y control corporativo.
@@ -206,6 +230,7 @@ Modelo híbrido:
 La facturación debe ser predecible. No cobrar por cada comprobación individual si incentiva a omitir verificaciones. Mostrar antes de ejecutar el coste/consumo estimado y mantener un libro de consumo auditable.
 
 ### 6.3 Controles comerciales
+
 - Periodo de prueba o proyecto piloto con límites claros.
 - Límites de proyectos activos, miembros, almacenamiento y procesos.
 - Estado de pago separado del estado técnico del proyecto.
@@ -218,6 +243,7 @@ La facturación debe ser predecible. No cobrar por cada comprobación individual
 Las fases se liberarán por criterios de aceptación, no solo por fechas.
 
 ### Fase 0 — auditoría y línea base
+
 - Resolver CI, lint, typecheck, test y build.
 - Inventariar rutas, tablas, funciones, políticas RLS y migraciones.
 - Confirmar entornos Supabase y secretos sin imprimirlos ni copiarlos.
@@ -227,6 +253,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 **Salida:** mapa de arquitectura real, riesgos y pipeline verde reproducible.
 
 ### Fase 1 — identidad y multi-tenancy
+
 - Supabase Auth, perfiles, organizaciones y membresías.
 - Roles iniciales: owner, admin, engineer, reviewer, viewer.
 - RLS para todas las tablas tenant-owned.
@@ -237,6 +264,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 **Salida:** dos organizaciones de prueba sin posibilidad de lectura/escritura cruzada.
 
 ### Fase 2 — expediente técnico
+
 - Proyectos, miembros, estados y revisiones.
 - Relacionar configuraciones y cálculos existentes con un proyecto.
 - Historial de cambios y documentos.
@@ -245,6 +273,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 **Salida:** un ingeniero puede crear, compartir y mantener un expediente completo.
 
 ### Fase 3 — ingeniería reproducible
+
 - Separar motores puros de acceso a datos.
 - Mantener APR como primer adaptador sujeto a validación técnica.
 - Contrato común de motor, versión, entradas, unidades, checks y advertencias.
@@ -254,6 +283,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 **Salida:** ejecución reproducible y trazable, sin afirmar validez normativa no demostrada.
 
 ### Fase 4 — documentos y diseño
+
 - Generación de memoria y anexos desde plantillas versionadas.
 - Planos planta/alzado y despiece.
 - Códigos documentales, revisión, hash y referencias.
@@ -262,6 +292,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 **Salida:** paquete técnico coherente con la revisión del proyecto.
 
 ### Fase 5 — firma y emisión
+
 - Modelo de firmantes, solicitudes y eventos.
 - Adaptador para proveedor de firma.
 - Validación de firmas/certificados y conservación de evidencias.
@@ -271,6 +302,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 **Salida:** expediente firmado con evidencia de integridad y validación.
 
 ### Fase 6 — monetización y beta española
+
 - Catálogo de planes, suscripciones y cuotas.
 - Checkout y webhooks idempotentes.
 - Portal de facturación y gestión de plan.
@@ -280,6 +312,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 **Salida:** beta privada con métricas de uso, costes y soporte.
 
 ### Fase 7 — expansión
+
 - Motores adicionales tras validación independiente por familia.
 - Inspecciones, mediciones, integraciones y API.
 - Mejoras de escalabilidad y separación de workers si las métricas lo justifican.
@@ -287,6 +320,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 ## 8. Criterios de salida a producción
 
 No lanzar el SaaS con datos reales hasta cumplir todo lo siguiente:
+
 1. CI completo y repetible: formato, lint, tipos, tests y build.
 2. Autenticación individual, recuperación y MFA para administradores.
 3. RLS y pruebas de aislamiento multiempresa en todas las rutas de datos.
@@ -301,6 +335,7 @@ No lanzar el SaaS con datos reales hasta cumplir todo lo siguiente:
 ## 9. Estado del repositorio y decisiones pendientes
 
 La inspección de la línea base muestra:
+
 - React/TypeScript, TanStack Start/Router, TanStack Query, Zod, Supabase y Vitest ya presentes.
 - Catálogo y vocabulario de verificación técnica existentes.
 - Configurador APR y persistencia de ejecuciones existentes.
@@ -311,6 +346,7 @@ La inspección de la línea base muestra:
 - El catálogo actual está diseñado para un entorno interno, no para aislamiento SaaS.
 
 Decisiones que se deberán cerrar antes de implementar cada fase:
+
 - Entornos Supabase de desarrollo, staging y producción y estrategia de migración.
 - Proveedor de firma y niveles requeridos por tipo de documento.
 - Proveedor de pagos y facturación.
