@@ -44,16 +44,11 @@ const navigation = [...primaryNavigation, ...advancedNavigation];
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hydrated = useHydrated();
   const navigate = useNavigate();
-  const advancedPathActive = advancedNavigation.some((item) => pathname.startsWith(item.path));
-  const advancedVisible = advancedOpen || advancedPathActive;
-  const visibleNavigation = advancedVisible ? navigation : primaryNavigation;
   const current =
-    navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ??
-    { label: "Inicio" };
+    navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ?? navigation[0]!;
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -102,7 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </p>
         ) : null}
         <nav className="space-y-1" aria-label="Navegación principal">
-          {visibleNavigation.map((item) => {
+          {primaryNavigation.map((item) => {
             const active = item.path === "/" ? pathname === "/" : pathname.startsWith(item.path);
             const Icon = item.icon;
             return (
@@ -122,23 +117,32 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setAdvancedOpen((value) => !value)}
-            aria-expanded={advancedOpen}
-            title={collapsed ? "Herramientas avanzadas" : undefined}
-            className={`mt-3 flex min-h-9 w-full items-center rounded-md text-[11px] font-semibold text-sidebar-muted transition-colors hover:bg-sidebar-accent/70 hover:text-sidebar-foreground ${
-              collapsed ? "justify-center px-2" : "px-3"
-            }`}
+          <details
+            className="mt-3"
+            open={advancedNavigation.some((item) => pathname.startsWith(item.path))}
           >
-            {collapsed ? (
-              <ListChecks className="size-4" />
-            ) : advancedVisible ? (
-              "Ocultar herramientas avanzadas"
-            ) : (
-              "Mostrar herramientas avanzadas"
-            )}
-          </button>
+            <summary className="flex min-h-9 cursor-pointer items-center rounded-md px-3 text-[11px] font-semibold text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground">
+              Herramientas avanzadas
+            </summary>
+            <div className="mt-1 space-y-1">
+              {advancedNavigation.map((item) => {
+                const active = pathname.startsWith(item.path);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setMobileOpen(false)}
+                    title={collapsed ? item.label : undefined}
+                    className={`flex min-h-9 items-center rounded-md text-[12px] transition-colors ${collapsed ? "justify-center px-2" : "gap-3 pl-5 pr-3"} ${active ? "bg-sidebar-accent text-sidebar-foreground" : "text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"}`}
+                  >
+                    <Icon className="size-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                  </Link>
+                );
+              })}
+            </div>
+          </details>
         </nav>
       </div>
 
