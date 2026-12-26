@@ -34,15 +34,15 @@ La identidad procede exclusivamente del JWT validado por Supabase Auth. La organ
 
 No todas las tablas deben recibir el mismo tratamiento:
 
-| Conjunto | Tratamiento propuesto |
-| --- | --- |
-| `system_families` | Catálogo de plataforma, lectura para usuarios autenticados; cambios solo por administración de plataforma. |
+| Conjunto                                                                                                        | Tratamiento propuesto                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `system_families`                                                                                               | Catálogo de plataforma, lectura para usuarios autenticados; cambios solo por administración de plataforma.                                                                                                      |
 | `manufacturers`, `manufacturer_systems`, `technical_documents`, `evidence_sources`, `components`, `load_tables` | Biblioteca técnica compartida y curada, separada de aportaciones privadas. Antes de habilitar edición por clientes, introducir un modelo explícito de contribuciones/elementos privados y revisión/publicación. |
-| `configurations` | Propiedad obligatoria de una organización. |
-| `calculation_runs` | Hereda y conserva organización propietaria; la relación con configuración debe coincidir con la misma organización. |
-| `calculation_checks` | Acceso derivado del cálculo y organización propietaria; impedir referencias cruzadas. |
-| `audit_log` | Registro por organización para acciones de negocio; eventos de plataforma separados. |
-| `data_conflicts` | La visibilidad debe seguir la propiedad de las evidencias implicadas; no permitir conflictos que mezclen organizaciones salvo flujo explícito de curación de plataforma. |
+| `configurations`                                                                                                | Propiedad obligatoria de una organización.                                                                                                                                                                      |
+| `calculation_runs`                                                                                              | Hereda y conserva organización propietaria; la relación con configuración debe coincidir con la misma organización.                                                                                             |
+| `calculation_checks`                                                                                            | Acceso derivado del cálculo y organización propietaria; impedir referencias cruzadas.                                                                                                                           |
+| `audit_log`                                                                                                     | Registro por organización para acciones de negocio; eventos de plataforma separados.                                                                                                                            |
+| `data_conflicts`                                                                                                | La visibilidad debe seguir la propiedad de las evidencias implicadas; no permitir conflictos que mezclen organizaciones salvo flujo explícito de curación de plataforma.                                        |
 
 La primera migración no debe asignar propietarios ficticios a filas existentes. Si el entorno contiene datos previos, se requiere una estrategia de clasificación y backfill revisada antes de hacer obligatoria cualquier columna.
 
