@@ -29,7 +29,7 @@ export const EVIDENCE_RIGHTS_SCOPES = [
   "unknown",
 ] as const;
 
-const evidenceConfigurationSchema = z.record(z.string(), z.unknown());
+const evidenceConfigurationSchema = z.record(z.string(), z.json());
 
 export const manufacturerParameterEvidenceSchema = z
   .object({
