@@ -566,7 +566,8 @@ export function PersonalLibrary() {
   ) {
     event.preventDefault();
     if (!online || busy) return;
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const decision = String(form.get("decision") ?? "") as EvidenceReviewDecision;
     const reviewer = String(form.get("reviewer") ?? "").trim();
     const notes = String(form.get("reviewNotes") ?? "").trim();
@@ -597,7 +598,7 @@ export function PersonalLibrary() {
       } else {
         setMessage("Parámetro rechazado. El motivo queda registrado y no podrá utilizarse en cálculos.");
       }
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo guardar la decisión.");
     } finally {
