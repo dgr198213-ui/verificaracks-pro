@@ -271,6 +271,7 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
       created_at: createdAt,
     };
 
+    const serializableSources = JSON.parse(JSON.stringify(sources)) as NonNullable<Json>;
     const run = {
       id: runId,
       configuration_id: configurationId,
@@ -280,7 +281,7 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
       results: result,
       units: result.units,
       warnings: result.warnings,
-      sources,
+      sources: serializableSources,
       overall_status: result.overallStatus,
       run_by: trustedInputs.runBy,
       created_at: createdAt,
@@ -301,20 +302,22 @@ export const executeAprCalculation = createServerFn({ method: "POST" })
       missing_data: check.missingData,
     }));
 
-    const payload = {
-      schemaVersion: 1,
-      kind: "apr_calculation",
-      configuration,
-      run,
-      checks,
-    };
+    const payload = JSON.parse(
+      JSON.stringify({
+        schemaVersion: 1,
+        kind: "apr_calculation",
+        configuration,
+        run,
+        checks,
+      }),
+    ) as NonNullable<Json>;
 
     const { error: saveError } = await client.from("workspace_records").insert({
       id: runId,
       organization_id: organizationId,
       owner_id: context.userId,
       record_type: "apr_calculation",
-      payload: payload as unknown as NonNullable<Json>,
+      payload,
       local_updated_at: createdAt,
     });
     if (saveError) {
@@ -343,9 +346,9 @@ export const getCalculationRun = createServerFn({ method: "GET" })
     const payload = record.payload as {
       schemaVersion?: number;
       kind?: string;
-      configuration?: Record<string, unknown>;
-      run?: Record<string, unknown>;
-      checks?: Record<string, unknown>[];
+      configuration?: Json;
+      run?: Json;
+      checks?: Json[];
     };
     if (payload.schemaVersion !== 1 || payload.kind !== "apr_calculation" || !payload.run) {
       throw new Error("El registro de cálculo tiene un formato o versión no compatible.");
