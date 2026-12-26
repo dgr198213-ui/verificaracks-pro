@@ -1,0 +1,31 @@
+name: Temporary core documentation formatter
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: write
+jobs:
+  format-core-doc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: oven-sh/setup-bun@v2
+      - name: Format core documentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin engineering/core-units-and-evidence
+          git worktree add /tmp/core-doc FETCH_HEAD
+          cd /tmp/core-doc
+          bunx --bun prettier@3.9.6 --write docs/ENGINEERING_CORE_DATA_CONTRACTS.md
+          if ! git diff --quiet; then
+            git add docs/ENGINEERING_CORE_DATA_CONTRACTS.md
+            git commit -m "style: format core contracts documentation"
+            git push origin HEAD:engineering/core-units-and-evidence
+          fi
