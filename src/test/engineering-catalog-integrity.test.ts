@@ -133,11 +133,13 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
     expect(canUseMaterialWithEvidence(material, evidenceById, "professional")).toBe(true);
   });
 
-
   it("rechaza evidencia verificada de un parámetro ajeno al material", () => {
     const unrelatedId = materialEvidenceIds[0];
     const evidenceById = materialEvidenceMap();
-    evidenceById.set(unrelatedId, evidence(unrelatedId, "personal_professional_use", "beam.inertia_y"));
+    evidenceById.set(
+      unrelatedId,
+      evidence(unrelatedId, "personal_professional_use", "beam.inertia_y"),
+    );
     expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
       expect.arrayContaining([expect.objectContaining({ code: "parameter_mismatch" })]),
     );
