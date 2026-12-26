@@ -495,7 +495,8 @@ export function CatalogManager({
                 {config.description}
               </p>
               <p className="mt-2 text-xs text-muted-foreground">
-                Catálogo compartido en modo lectura. La publicación y edición requieren permisos de administración.
+                Catálogo compartido en modo lectura. La publicación y edición requieren permisos
+                de administración.
               </p>
             </div>
             <button
@@ -595,7 +596,12 @@ export function CatalogManager({
           <strong className="text-foreground">{filtered.length}</strong> de {rows.length} registros
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button className="button-ghost min-h-8 px-2 text-xs" disabled={catalogReadOnly} title="Importación reservada a administración." onClick={() => setImporting(true)}>
+          <button
+            className="button-ghost min-h-8 px-2 text-xs"
+            disabled={catalogReadOnly}
+            title="Importación reservada a administración."
+            onClick={() => setImporting(true)}
+          >
             <Upload className="size-3.5" />
             Importar
           </button>
