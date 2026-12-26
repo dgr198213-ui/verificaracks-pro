@@ -115,7 +115,11 @@ export async function createJsonBackup(
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveEncryptionKey(passphrase, salt, PBKDF2_ITERATIONS);
-  const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv: asArrayBuffer(iv) }, key, plaintext);
+  const encrypted = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: asArrayBuffer(iv) },
+    key,
+    plaintext,
+  );
   return JSON.stringify(
     {
       format: "verificaracks-pro-encrypted-backup",
