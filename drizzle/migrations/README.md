@@ -8,7 +8,7 @@ remoto y documentar el impacto antes de ejecutar cualquiera.
 | `0000_create_verificaracks_core.sql`         | Crea las tablas y los datos iniciales. **Crea políticas de acceso abiertas a `anon`.**                                                 |
 | `0001_lock_down_public_data_access.sql`      | Elimina esas políticas y deja el acceso solo a `service_role`.                                                                         |
 | `0002_document_provenance_and_conflicts.sql` | Hash SHA-256 y estado documental, restricciones de estados, tablas de cálculo y auditoría de solo adición, y tabla de contradicciones. |
-| `0003_user_workspaces_and_memberships.sql` | Organizaciones, membresías iniciales, perfiles y almacenamiento remoto privado por usuario con RLS. |
+| `0003_user_workspaces_and_memberships.sql`   | Organizaciones, membresías iniciales, perfiles y almacenamiento remoto privado por usuario con RLS.                                    |
 
 ## Cómo aplicarlas
 
