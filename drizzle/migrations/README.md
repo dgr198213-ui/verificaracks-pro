@@ -8,11 +8,12 @@ remoto y documentar el impacto antes de ejecutar cualquiera.
 | `0000_create_verificaracks_core.sql`         | Crea las tablas y los datos iniciales. **Crea políticas de acceso abiertas a `anon`.**                                                 |
 | `0001_lock_down_public_data_access.sql`      | Elimina esas políticas y deja el acceso solo a `service_role`.                                                                         |
 | `0002_document_provenance_and_conflicts.sql` | Hash SHA-256 y estado documental, restricciones de estados, tablas de cálculo y auditoría de solo adición, y tabla de contradicciones. |
+| `0003_user_workspaces_and_memberships.sql` | Organizaciones, membresías iniciales, perfiles y almacenamiento remoto privado por usuario con RLS. |
 
 ## Cómo aplicarlas
 
 1. Hacerlo primero en un proyecto de Supabase de **staging**, nunca directamente en producción.
-2. Aplicar `0000`, `0001` y `0002` **en una sola sesión y en este orden**. Entre `0000` y `0001` el proyecto
+2. Aplicar `0000`, `0001`, `0002` y `0003` **en este orden**. Entre `0000` y `0001` el proyecto
    queda con acceso anónimo abierto; no debe haber datos reales ni haberse expuesto la URL en ese intervalo.
 3. Antes de aplicar, comprobar que el remoto está vacío:
 
@@ -20,7 +21,8 @@ remoto y documentar el impacto antes de ejecutar cualquiera.
    SELECT tablename FROM pg_tables WHERE schemaname = 'public';
    ```
 
-4. Después de aplicar, comprobar que `anon` y `authenticated` no tienen acceso a nada:
+4. Aplicar `0003` solo después de comprobar el resultado de `0000`-`0002`. La migración 0003 concede a `authenticated` únicamente permisos sobre sus tablas nuevas y añade políticas RLS por propietario y membresía.
+5. Después de aplicar, comprobar los privilegios y políticas de cada tabla:
 
    ```sql
    SELECT tablename,
@@ -35,7 +37,7 @@ remoto y documentar el impacto antes de ejecutar cualquiera.
    -- Debe devolver 0 filas.
    ```
 
-5. Hacer una copia de seguridad antes de cualquier cambio posterior.
+6. Hacer una copia de seguridad antes de cualquier cambio posterior.
 
 ## Ojo con 0002
 
