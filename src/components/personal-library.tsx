@@ -345,31 +345,38 @@ export function PersonalLibrary() {
         local_updated_at: now,
       });
       if (insertError) throw insertError;
-      const localRecord: LocalWorkspaceRecord = {
-        id,
-        userId,
-        organizationId: organization.id,
-        recordType: "manufacturer_document",
-        payload,
-        createdAt: now,
-        updatedAt: now,
-        syncStatus: "synced",
-      };
-      await saveLocalRecord(localRecord);
-      await saveLocalFile({
-        id,
-        userId,
-        organizationId: organization.id,
-        fileName: file.name,
-        mimeType,
-        blob: file,
-        updatedAt: now,
-      });
+      let localCopyAvailable = true;
+      try {
+        const localRecord: LocalWorkspaceRecord = {
+          id,
+          userId,
+          organizationId: organization.id,
+          recordType: "manufacturer_document",
+          payload,
+          createdAt: now,
+          updatedAt: now,
+          syncStatus: "synced",
+        };
+        await saveLocalRecord(localRecord);
+        await saveLocalFile({
+          id,
+          userId,
+          organizationId: organization.id,
+          fileName: file.name,
+          mimeType,
+          blob: file,
+          updatedAt: now,
+        });
+      } catch {
+        localCopyAvailable = false;
+      }
       setDocuments((current) => [{ id, ...payload }, ...current]);
       setSelectedFile(null);
       event.currentTarget.reset();
       setMessage(
-        "Documento subido, vinculado al fabricante y guardado en la copia local de este dispositivo.",
+        localCopyAvailable
+          ? "Documento subido, vinculado al fabricante y guardado en la copia local de este dispositivo."
+          : "Documento subido y vinculado en la nube privada. No se pudo guardar la copia local; descárgalo para conservarlo sin conexión.",
       );
     } catch (cause) {
       if (uploaded) await supabase.storage.from(BUCKET).remove([filePath]);
@@ -408,7 +415,7 @@ export function PersonalLibrary() {
       anchor.href = url;
       anchor.download = item.fileName;
       anchor.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo descargar el documento.");
     }
