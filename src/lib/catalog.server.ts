@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import type { CatalogRecord, CatalogSnapshot } from "./domain";
+import type { CatalogRecord, CatalogSnapshot, JsonRecord } from "./domain";
 
 type CatalogClient = SupabaseClient<Database>;
 type CatalogTable = Parameters<CatalogClient["from"]>[0];
@@ -55,18 +55,24 @@ export async function fetchCatalogSnapshot(client: CatalogClient): Promise<Catal
   };
 }
 
-export async function saveRecord(): Promise<never> {
+export async function saveRecord(
+  entityName: string,
+  _id: string | undefined,
+  _values: JsonRecord,
+): Promise<never> {
   throw new Error(
-    "El catálogo compartido está en modo lectura. La publicación y edición requieren permisos de administración.",
+    `La entidad «${entityName}» pertenece al catálogo compartido en modo lectura. La publicación y edición requieren permisos de administración.`,
   );
 }
 
-export async function deleteRecord(): Promise<never> {
+export async function deleteRecord(entityName: string, id: string): Promise<never> {
   throw new Error(
-    "El catálogo compartido está en modo lectura. La eliminación requiere permisos de administración.",
+    `No se puede eliminar «${entityName}/${id}»: el catálogo compartido está en modo lectura.`,
   );
 }
 
-export async function importRecords(): Promise<never> {
-  throw new Error("La importación del catálogo está reservada a administración.");
+export async function importRecords(entityName: string, rows: JsonRecord[]): Promise<never> {
+  throw new Error(
+    `No se pueden importar ${rows.length} filas en «${entityName}»: la importación está reservada a administración.`,
+  );
 }
