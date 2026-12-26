@@ -62,3 +62,7 @@ No existe transición automática de documentado a verificado. No se extraen cap
 - El núcleo no calcula esfuerzos, resistencias ni estabilidad.
 
 Siguiente incremento: definir contratos de materiales, secciones y acciones con las mismas reglas de unidades y procedencia, y después diseñar la integración de evidencia con la biblioteca documental.
+
+## 5. Control de formato
+
+El documento y los módulos de este incremento se han normalizado con Prettier; la CI debe confirmar los controles completos del repositorio.
