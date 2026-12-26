@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import {
   Cloud,
   CloudOff,
+  ClipboardCheck,
   Download,
   FilePlus2,
   FileText,
@@ -25,6 +26,11 @@ import {
   EVIDENCE_RIGHTS_SCOPES,
   type ManufacturerParameterEvidence,
 } from "../engineering/core/evidence";
+import {
+  beginManufacturerEvidenceReview,
+  resolveManufacturerEvidenceReview,
+  type EvidenceReviewDecision,
+} from "../engineering/core/parameter-review";
 import {
   ENGINEERING_UNITS,
   ENGINEERING_UNIT_IDS,
@@ -498,6 +504,107 @@ export function PersonalLibrary() {
     }
   }
 
+  async function persistParameterEvidenceUpdate(
+    evidence: ManufacturerParameterEvidence,
+  ): Promise<void> {
+    if (!userId || !organization || !online) {
+      throw new Error("Conéctate y accede a tu espacio para guardar la revisión.");
+    }
+
+    const now = new Date().toISOString();
+    const { error: updateError } = await supabase
+      .from("workspace_records")
+      .update({ payload: evidence, local_updated_at: now })
+      .eq("id", evidence.id)
+      .eq("organization_id", organization.id)
+      .eq("owner_id", userId)
+      .eq("record_type", "manufacturer_parameter_evidence");
+    if (updateError) throw updateError;
+
+    setParameterEvidence((current) =>
+      current.map((entry) => (entry.id === evidence.id ? evidence : entry)),
+    );
+
+    try {
+      await saveLocalRecord({
+        id: evidence.id,
+        userId,
+        organizationId: organization.id,
+        recordType: "manufacturer_parameter_evidence",
+        payload: evidence,
+        createdAt: evidence.retrievedAt,
+        updatedAt: now,
+        syncStatus: "synced",
+      });
+      setMessage("Revisión guardada en la nube privada y en la copia local.");
+    } catch {
+      setMessage(
+        "Revisión guardada en la nube privada. No se pudo actualizar la copia local; vuelve a sincronizar al recuperar conexión.",
+      );
+    }
+  }
+
+  async function startParameterEvidenceReview(entry: ManufacturerParameterEvidence) {
+    if (!online || busy) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const updated = beginManufacturerEvidenceReview(entry);
+      await persistParameterEvidenceUpdate(updated);
+      setMessage("Revisión iniciada. Comprueba el dato contra el documento original.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo iniciar la revisión.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resolveParameterEvidenceReview(
+    event: FormEvent<HTMLFormElement>,
+    entry: ManufacturerParameterEvidence,
+  ) {
+    event.preventDefault();
+    if (!online || busy) return;
+    const form = new FormData(event.currentTarget);
+    const decision = String(form.get("decision") ?? "") as EvidenceReviewDecision;
+    const reviewer = String(form.get("reviewer") ?? "").trim();
+    const notes = String(form.get("reviewNotes") ?? "").trim();
+
+    if (!["verified", "contradictory", "rejected"].includes(decision)) {
+      setError("Selecciona una decisión de revisión.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const updated = resolveManufacturerEvidenceReview(
+        entry,
+        decision,
+        reviewer,
+        new Date().toISOString(),
+        notes,
+      );
+      await persistParameterEvidenceUpdate(updated);
+      if (decision === "verified") {
+        setMessage(
+          "Parámetro verificado técnicamente. El permiso comercial continúa siendo un control independiente.",
+        );
+      } else if (decision === "contradictory") {
+        setMessage("Contradicción registrada. El parámetro no puede utilizarse como evidencia verificada.");
+      } else {
+        setMessage("Parámetro rechazado. El motivo queda registrado y no podrá utilizarse en cálculos.");
+      }
+      event.currentTarget.reset();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo guardar la decisión.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function downloadDocument(item: TechnicalDocument) {
     setError("");
     try {
@@ -961,31 +1068,116 @@ export function PersonalLibrary() {
           </p>
         ) : (
           <div className="divide-y">
-            {parameterEvidence.map((entry) => (
-              <div key={entry.id} className="p-4">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="font-medium">
-                    {entry.parameterKey}: {entry.parameterValue}
-                    {entry.unit ? ` ${ENGINEERING_UNITS[entry.unit].symbol}` : ""}
+            {parameterEvidence.map((entry) => {
+              const statusLabels: Record<string, string> = {
+                documented_not_validated: "Documentado · no validado",
+                in_review: "En revisión",
+                verified: "Verificado técnicamente",
+                contradictory: "Contradictorio · bloqueado",
+                rejected: "Rechazado · bloqueado",
+                estimated: "Estimación · no validada",
+                pending: "Pendiente",
+              };
+              return (
+                <div key={entry.id} className="space-y-3 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="font-medium">
+                        {entry.parameterKey}: {entry.parameterValue}
+                        {entry.unit ? ` ${ENGINEERING_UNITS[entry.unit].symbol}` : ""}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {entry.manufacturerName} · {entry.systemFamilyCode} · {entry.systemModel} ·{" "}
+                        {entry.componentCode}
+                      </p>
+                    </div>
+                    <span className="rounded-full border px-2 py-1 text-[10px] text-muted-foreground">
+                      {statusLabels[entry.verificationStatus] ?? entry.verificationStatus}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {entry.sourceDocumentTitle} · Rev. {entry.sourceRevision ?? "—"} · pág.{" "}
+                    {entry.sourcePage ?? "—"}
                   </p>
-                  <span className="rounded-full border px-2 py-1 text-[10px] text-muted-foreground">
-                    Documentado · no validado
-                  </span>
+                  <p className="text-[11px] text-muted-foreground">
+                    SHA-256 {entry.sourceSha256?.slice(0, 12) ?? "no disponible"}… · Derechos:{" "}
+                    {entry.rightsScope}
+                  </p>
+
+                  {entry.verificationStatus === "documented_not_validated" ? (
+                    <button
+                      className="button-secondary"
+                      type="button"
+                      onClick={() => void startParameterEvidenceReview(entry)}
+                      disabled={busy || !online}
+                    >
+                      <ClipboardCheck className="size-4" /> Iniciar revisión técnica
+                    </button>
+                  ) : null}
+
+                  {entry.verificationStatus === "in_review" ? (
+                    <form
+                      className="grid gap-3 rounded-md border bg-muted/20 p-3"
+                      onSubmit={(event) => void resolveParameterEvidenceReview(event, entry)}
+                    >
+                      <p className="text-sm font-semibold">Registrar resultado de la revisión</p>
+                      <label className="field-label">
+                        Revisor técnico
+                        <input
+                          className="input-field mt-1"
+                          name="reviewer"
+                          placeholder="Nombre del técnico que revisa"
+                          autoComplete="name"
+                          required
+                        />
+                      </label>
+                      <label className="field-label">
+                        Decisión
+                        <select className="input-field mt-1" name="decision" defaultValue="" required>
+                          <option value="" disabled>
+                            Selecciona resultado
+                          </option>
+                          <option value="verified">Verificado técnicamente</option>
+                          <option value="contradictory">Contradictorio</option>
+                          <option value="rejected">Rechazado</option>
+                        </select>
+                      </label>
+                      <label className="field-label">
+                        Criterio y comprobaciones realizadas
+                        <textarea
+                          className="input-field mt-1 min-h-20"
+                          name="reviewNotes"
+                          placeholder="Contraste de valor, unidad, modelo, revisión, página, condiciones y limitaciones…"
+                          required
+                        />
+                      </label>
+                      <button className="button-primary justify-self-start" type="submit" disabled={busy || !online}>
+                        Guardar decisión de revisión
+                      </button>
+                    </form>
+                  ) : null}
+
+                  {entry.reviewedBy ? (
+                    <div className="rounded-md border p-3 text-xs">
+                      <p className="font-medium">
+                        Revisión: {entry.reviewedBy} ·{" "}
+                        {entry.reviewedAt ? new Date(entry.reviewedAt).toLocaleString("es-ES") : "fecha no disponible"}
+                      </p>
+                      {entry.reviewNotes ? (
+                        <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{entry.reviewNotes}</p>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  {entry.verificationStatus === "verified" ? (
+                    <p className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <ClipboardCheck className="mt-0.5 size-4 shrink-0" />
+                      Validación técnica registrada. El uso comercial sigue bloqueado salvo que el alcance de derechos lo autorice expresamente.
+                    </p>
+                  ) : null}
                 </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {entry.manufacturerName} · {entry.systemFamilyCode} · {entry.systemModel} ·{" "}
-                  {entry.componentCode}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {entry.sourceDocumentTitle} · Rev. {entry.sourceRevision ?? "—"} · pág.{" "}
-                  {entry.sourcePage ?? "—"}
-                </p>
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  SHA-256 {entry.sourceSha256?.slice(0, 12) ?? "no disponible"}… · Derechos:{" "}
-                  {entry.rightsScope}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
