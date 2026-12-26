@@ -80,7 +80,7 @@ describe("contratos de acciones y combinaciones", () => {
       ...combination,
       factors: [
         combination.factors[0],
-        { ...combination.factors[1], actionCaseId: combination.factors[0].actionCaseId },
+        { ...combination.factors[1]!, actionCaseId: combination.factors[0]!.actionCaseId },
       ],
     });
     expect(parsed.success).toBe(false);
