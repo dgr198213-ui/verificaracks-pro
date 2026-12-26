@@ -83,6 +83,9 @@ export const manufacturerParameterEvidenceSchema = z
         "sourceSha256",
         "verifiedBy",
         "verifiedAt",
+        "reviewedBy",
+        "reviewedAt",
+        "reviewNotes",
       ];
 
       for (const field of requiredForVerification) {
@@ -106,7 +109,10 @@ export function canUseAsVerifiedEvidence(evidence: ManufacturerParameterEvidence
     evidence.sourcePage !== null &&
     evidence.sourceSha256 !== null &&
     evidence.verifiedBy !== null &&
-    evidence.verifiedAt !== null
+    evidence.verifiedAt !== null &&
+    evidence.reviewedBy !== null &&
+    evidence.reviewedAt !== null &&
+    evidence.reviewNotes !== null
   );
 }
 
