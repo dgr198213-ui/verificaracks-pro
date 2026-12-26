@@ -80,10 +80,15 @@ export function Dashboard() {
             <p className="eyebrow mb-1">Guía de inicio</p>
             <h2 className="text-base font-semibold">Cómo empezar a trabajar</h2>
             <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-              No necesitas completar todos los apartados. Sigue este orden y utiliza las herramientas avanzadas solo cuando las necesites.
+              No necesitas completar todos los apartados. Sigue este orden y utiliza las
+              herramientas avanzadas solo cuando las necesites.
             </p>
           </div>
-          <Link to="/biblioteca" search={{ q: "", status: "", manufacturer: "", family: "" }} className="button-primary">
+          <Link
+            to="/biblioteca"
+            search={{ q: "", status: "", manufacturer: "", family: "" }}
+            className="button-primary"
+          >
             Abrir biblioteca técnica
             <ArrowRight className="size-4" />
           </Link>
@@ -100,14 +105,16 @@ export function Dashboard() {
             <span className="font-mono text-xs text-muted-foreground">02 · DOCUMENTAR</span>
             <h3 className="mt-2 text-sm font-semibold">Extraer datos y evidencias</h3>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Identifica modelo, componente, parámetro, unidad, revisión y página de origen. La aplicación no extrae automáticamente los datos del documento.
+              Identifica modelo, componente, parámetro, unidad, revisión y página de origen. La
+              aplicación no extrae automáticamente los datos del documento.
             </p>
           </div>
           <div className="rounded-md border p-4">
             <span className="font-mono text-xs text-muted-foreground">03 · REVISAR Y UTILIZAR</span>
             <h3 className="mt-2 text-sm font-semibold">Validación y cálculo</h3>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Revisa cada evidencia antes de utilizarla. Los cálculos disponibles son preliminares y pueden quedar como no evaluables.
+              Revisa cada evidencia antes de utilizarla. Los cálculos disponibles son preliminares
+              y pueden quedar como no evaluables.
             </p>
           </div>
         </div>
