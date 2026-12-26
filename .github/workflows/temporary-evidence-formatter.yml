@@ -1,0 +1,31 @@
+name: Temporary evidence formatter
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: write
+jobs:
+  format-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: oven-sh/setup-bun@v2
+      - name: Format evidence contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin engineering/core-units-and-evidence
+          git worktree add /tmp/evidence FETCH_HEAD
+          cd /tmp/evidence
+          bunx --bun prettier@3.9.6 --write src/engineering/core/evidence.ts
+          if ! git diff --quiet; then
+            git add src/engineering/core/evidence.ts
+            git commit -m "style: format evidence contract"
+            git push origin HEAD:engineering/core-units-and-evidence
+          fi
