@@ -270,7 +270,9 @@ export function AprConfigurator({ onCalculated }: { onCalculated: (id: string) =
       try {
         const { data } = await supabase.auth.getSession();
         const userId = data.session?.user.id;
-        if (!userId) throw new Error("No se pudo identificar la cuenta para guardar la copia local.");
+        if (!userId) {
+          throw new Error("No se pudo identificar la cuenta para guardar la copia local.");
+        }
         await saveLocalRecord({
           id,
           userId,
