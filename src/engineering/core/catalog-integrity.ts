@@ -5,6 +5,7 @@ import {
 } from "./evidence";
 import { canUseMaterialInCalculation, type StructuralMaterial } from "./materials";
 import { canUseSectionInCalculation, type StructuralSection } from "./sections";
+import { convertUnit, unitDimension, type EngineeringUnitId } from "./units";
 
 export type CatalogueUseScope = "professional" | "commercial";
 
@@ -16,7 +17,10 @@ export interface EvidenceReferenceIssue {
     | "rights_not_authorized"
     | "manufacturer_mismatch"
     | "parameter_mismatch"
-    | "missing_parameter_evidence";
+    | "missing_parameter_evidence"
+    | "value_mismatch"
+    | "unit_mismatch"
+    | "invalid_parameter_value";
   message: string;
 }
 
@@ -28,43 +32,92 @@ function rightsAllowProfessionalUse(evidence: ManufacturerParameterEvidence): bo
   );
 }
 
+type MaterialParameterDefinition = {
+  key: string;
+  value: number;
+  unit: EngineeringUnitId;
+};
+
+function getMaterialParameterDefinitions(material: StructuralMaterial): MaterialParameterDefinition[] {
+  const definitions: MaterialParameterDefinition[] = [
+    { key: "material.elastic_modulus", value: material.elasticModulus!.value, unit: material.elasticModulus!.unit },
+    { key: "material.shear_modulus", value: material.shearModulus!.value, unit: material.shearModulus!.unit },
+    { key: "material.yield_strength", value: material.yieldStrength!.value, unit: material.yieldStrength!.unit },
+    { key: "material.thickness_min", value: material.thicknessRange.min.value, unit: material.thicknessRange.min.unit },
+    { key: "material.thickness_max", value: material.thicknessRange.max.value, unit: material.thicknessRange.max.unit },
+  ];
+  if (material.poissonRatio !== null) definitions.push({ key: "material.poisson_ratio", value: material.poissonRatio, unit: "ratio" });
+  if (material.density !== null) definitions.push({ key: "material.density", value: material.density.value, unit: material.density.unit });
+  if (material.ultimateStrength !== null) definitions.push({ key: "material.ultimate_strength", value: material.ultimateStrength.value, unit: material.ultimateStrength.unit });
+  return definitions;
+}
+
 function inspectMaterialParameterEvidence(
   material: StructuralMaterial,
   evidenceById: ReadonlyMap<string, ManufacturerParameterEvidence>,
 ): EvidenceReferenceIssue[] {
-  const expectedKeys = new Set<string>([
-    "material.elastic_modulus",
-    "material.shear_modulus",
-    "material.yield_strength",
-    "material.thickness_min",
-    "material.thickness_max",
-  ]);
-  if (material.poissonRatio !== null) expectedKeys.add("material.poisson_ratio");
-  if (material.density !== null) expectedKeys.add("material.density");
-  if (material.ultimateStrength !== null) expectedKeys.add("material.ultimate_strength");
-
+  const definitions = getMaterialParameterDefinitions(material);
+  const definitionsByKey = new Map(definitions.map((definition) => [definition.key, definition]));
   const coveredKeys = new Set<string>();
   const issues: EvidenceReferenceIssue[] = [];
+
   for (const evidenceId of new Set(material.sourceEvidenceIds)) {
     const evidence = evidenceById.get(evidenceId);
     if (!evidence) continue;
-    if (!expectedKeys.has(evidence.parameterKey)) {
+    const definition = definitionsByKey.get(evidence.parameterKey);
+    if (!definition) {
       issues.push({
         evidenceId,
         code: "parameter_mismatch",
         message: `La evidencia del parámetro "${evidence.parameterKey}" no respalda ninguna propiedad declarada de este material.`,
       });
-    } else {
-      coveredKeys.add(evidence.parameterKey);
+      continue;
     }
+    if (typeof evidence.parameterValue !== "number" || evidence.unit === null) {
+      issues.push({
+        evidenceId,
+        code: "invalid_parameter_value",
+        message: `La evidencia de "${evidence.parameterKey}" no contiene un valor numérico y una unidad verificables.`,
+      });
+      continue;
+    }
+    if (unitDimension(evidence.unit) !== unitDimension(definition.unit)) {
+      issues.push({
+        evidenceId,
+        code: "unit_mismatch",
+        message: `La unidad "${evidence.unit}" no es compatible con "${definition.unit}" para "${definition.key}".`,
+      });
+      continue;
+    }
+    let documentedValue: number;
+    try {
+      documentedValue = convertUnit(evidence.parameterValue, evidence.unit, definition.unit);
+    } catch {
+      issues.push({
+        evidenceId,
+        code: "unit_mismatch",
+        message: `No se puede convertir la unidad de la evidencia para "${definition.key}".`,
+      });
+      continue;
+    }
+    const tolerance = Math.max(1e-12, Math.abs(definition.value) * 1e-9);
+    if (Math.abs(documentedValue - definition.value) > tolerance) {
+      issues.push({
+        evidenceId,
+        code: "value_mismatch",
+        message: `El valor documentado (${documentedValue} ${definition.unit}) no coincide con el declarado (${definition.value} ${definition.unit}) para "${definition.key}".`,
+      });
+      continue;
+    }
+    coveredKeys.add(definition.key);
   }
 
-  for (const parameterKey of expectedKeys) {
-    if (!coveredKeys.has(parameterKey)) {
+  for (const definition of definitions) {
+    if (!coveredKeys.has(definition.key)) {
       issues.push({
-        evidenceId: parameterKey,
+        evidenceId: definition.key,
         code: "missing_parameter_evidence",
-        message: `Falta evidencia verificada específica para "${parameterKey}".`,
+        message: `Falta evidencia verificada, compatible en valor y unidad, para "${definition.key}".`,
       });
     }
   }
