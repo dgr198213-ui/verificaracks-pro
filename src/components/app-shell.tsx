@@ -122,9 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="mt-3"
             open={advancedNavigation.some((item) => pathname.startsWith(item.path))}
           >
-            <summary
-              className="cursor-pointer rounded-md px-3 py-2 text-xs font-semibold"
-            >
+            <summary className="flex min-h-9 cursor-pointer items-center rounded-md px-3 text-[11px] font-semibold text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground">
               Herramientas avanzadas
             </summary>
             <div className="mt-1 space-y-1">
