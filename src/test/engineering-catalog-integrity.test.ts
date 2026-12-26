@@ -31,6 +31,8 @@ const evidence = (
   id: string,
   rightsScope: ManufacturerParameterEvidence["rightsScope"] = "personal_professional_use",
   parameterKey = "material.yield_strength",
+  parameterValue = 235,
+  unit: ManufacturerParameterEvidence["unit"] = "MPa",
 ): ManufacturerParameterEvidence => ({
   id,
   manufacturerId,
@@ -39,8 +41,8 @@ const evidence = (
   systemModel: "Modelo de ensayo",
   componentCode: "COMP-01",
   parameterKey,
-  parameterValue: 235,
-  unit: "MPa",
+  parameterValue,
+  unit,
   originalValue: "235 MPa",
   origin: "manufacturer_declaration",
   verificationStatus: "verified",
@@ -91,7 +93,13 @@ const materialEvidenceMap = (
   new Map<string, ManufacturerParameterEvidence>(
     materialEvidenceIds.map((id, index) => [
       id,
-      evidence(id, rightsScope, materialEvidenceKeys[index]),
+      evidence(
+        id,
+        rightsScope,
+        materialEvidenceKeys[index],
+        [210, 81, 235, 0.3, 7850, 360, 1, 3][index],
+        ["GPa", "GPa", "MPa", "ratio", "kg_per_m3", "MPa", "mm", "mm"][index] as ManufacturerParameterEvidence["unit"],
+      ),
     ]),
   );
 
@@ -131,6 +139,42 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
   it("permite el uso profesional con evidencia verificada y alcance explícito", () => {
     const evidenceById = materialEvidenceMap();
     expect(canUseMaterialWithEvidence(material, evidenceById, "professional")).toBe(true);
+  });
+
+  it("rechaza una evidencia cuyo valor no coincide aunque la clave sea correcta", () => {
+    const evidenceById = materialEvidenceMap();
+    const elasticId = materialEvidenceIds[0]!;
+    evidenceById.set(
+      elasticId,
+      evidence(elasticId, "personal_professional_use", "material.elastic_modulus", 200, "GPa"),
+    );
+    expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: "value_mismatch" })]),
+    );
+    expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
+  });
+
+  it("acepta valores equivalentes tras conversión de unidades", () => {
+    const evidenceById = materialEvidenceMap();
+    const elasticId = materialEvidenceIds[0]!;
+    evidenceById.set(
+      elasticId,
+      evidence(elasticId, "personal_professional_use", "material.elastic_modulus", 210000, "MPa"),
+    );
+    expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(true);
+  });
+
+  it("rechaza una unidad de dimensión incompatible", () => {
+    const evidenceById = materialEvidenceMap();
+    const elasticId = materialEvidenceIds[0]!;
+    evidenceById.set(
+      elasticId,
+      evidence(elasticId, "personal_professional_use", "material.elastic_modulus", 210, "kN"),
+    );
+    expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: "unit_mismatch" })]),
+    );
+    expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
   });
 
   it("rechaza evidencia verificada de un parámetro ajeno al material", () => {
