@@ -127,7 +127,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => setAdvancedOpen((value) => !value)}
             aria-expanded={advancedOpen}
             title={collapsed ? "Herramientas avanzadas" : undefined}
-            className={`mt-3 flex min-h-9 w-full items-center rounded-md text-[11px] font-semibold text-sidebar-muted transition-colors hover:bg-sidebar-accent/70 hover:text-sidebar-foreground ${collapsed ? "justify-center px-2" : "px-3"}`}
+            className={`mt-3 flex min-h-9 w-full items-center rounded-md text-[11px] font-semibold text-sidebar-muted transition-colors hover:bg-sidebar-accent/70 hover:text-sidebar-foreground ${
+              collapsed ? "justify-center px-2" : "px-3"
+            }`}
           >
             {collapsed ? (
               <ListChecks className="size-4" />
