@@ -666,23 +666,6 @@ export function PersonalLibrary() {
           </button>
         }
       />
-      <section className="panel mb-5 p-4">
-        <h2 className="text-sm font-semibold">Orden recomendado para alimentar la biblioteca</h2>
-        <ol className="mt-2 grid gap-2 text-xs leading-5 text-muted-foreground md:grid-cols-3">
-          <li>
-            <strong className="text-foreground">1. Fabricante.</strong> Regístralo con su web y país.
-          </li>
-          <li>
-            <strong className="text-foreground">2. Documento.</strong> Adjunta el original y vincúlalo.
-          </li>
-          <li>
-            <strong className="text-foreground">3. Parámetros.</strong> Registra modelo, componente, unidad y página; después revisa.
-          </li>
-        </ol>
-        <p className="mt-3 rounded-md bg-muted/50 p-3 text-xs leading-5 text-muted-foreground">
-          Adjuntar un Excel lo conserva como documento. Todavía no importa sus filas.
-        </p>
-      </section>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3 text-sm">
         <div className="flex items-center gap-2">
           {online ? (
