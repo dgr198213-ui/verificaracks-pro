@@ -3,7 +3,14 @@ import type { Database } from "@/integrations/supabase/types";
 import type { CatalogRecord, CatalogSnapshot, JsonRecord } from "./domain";
 
 type CatalogClient = SupabaseClient<Database>;
-type CatalogTable = Parameters<CatalogClient["from"]>[0];
+type CatalogTable =
+  | "manufacturers"
+  | "system_families"
+  | "manufacturer_systems"
+  | "technical_documents"
+  | "evidence_sources"
+  | "components"
+  | "load_tables";
 
 async function fetchTable(client: CatalogClient, table: CatalogTable): Promise<CatalogRecord[]> {
   const { data, error } = await client
