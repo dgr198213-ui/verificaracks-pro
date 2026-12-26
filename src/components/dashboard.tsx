@@ -11,10 +11,10 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { catalogQueryOptions } from "../lib/queries";
-import { recordBoolean, recordText, relationLabel } from "../lib/domain";
+import { recordText, relationLabel } from "../lib/domain";
 import { formatDate } from "../lib/export";
 import { isCurrentRevision } from "../lib/load-comparison";
-import { DemoBadge, Notice, PageHeader, StatusBadge } from "./ui-kit";
+import { PageHeader, StatusBadge } from "./ui-kit";
 
 function Metric({ label, value, detail }: { label: string; value: number; detail: string }) {
   return (
@@ -36,13 +36,6 @@ export function Dashboard() {
   const verifiedLoads = currentLoads.filter(
     (row) => recordText(row, "verification_status") === "verificado",
   );
-  const demoRecords = [
-    ...snapshot.manufacturers,
-    ...snapshot.manufacturer_systems,
-    ...snapshot.components,
-    ...snapshot.technical_documents,
-    ...snapshot.load_tables,
-  ].filter((row) => recordBoolean(row, "is_demo"));
   const recentRuns = snapshot.calculation_runs.slice(0, 5);
 
   return (
@@ -63,7 +56,7 @@ export function Dashboard() {
         <Metric
           label="Fabricantes"
           value={snapshot.manufacturers.length}
-          detail="Registros reales y demostraciones diferenciados"
+          detail="Registros publicados en el catálogo común"
         />
         <Metric
           label="Sistemas y modelos"
@@ -81,15 +74,6 @@ export function Dashboard() {
           detail="Entradas y resultados conservados"
         />
       </div>
-
-      {demoRecords.length > 0 ? (
-        <div className="mt-5">
-          <Notice title="Hay contenido ficticio de demostración">
-            {demoRecords.length} registros están marcados como ficticios. No representan productos
-            comerciales ni deben utilizarse para diseñar una instalación.
-          </Notice>
-        </div>
-      ) : null}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
         <section className="panel overflow-hidden">
@@ -216,13 +200,7 @@ export function Dashboard() {
             <CheckCircle2 className="size-3.5 text-success-foreground" />
             Datos con procedencia
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <FlaskConical className="size-3.5 text-info-foreground" />
-            Demostraciones señalizadas
-          </span>
-          {demoRecords.length > 0 ? <DemoBadge /> : null}
-        </div>
-      </section>
+        </div>\n      </section>
     </div>
   );
 }
