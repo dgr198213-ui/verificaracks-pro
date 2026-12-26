@@ -11,7 +11,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { catalogQueryOptions } from "../lib/queries";
-import { recordText, relationLabel } from "../lib/domain";
+import { recordText } from "../lib/domain";
 import { formatDate } from "../lib/export";
 import { isCurrentRevision } from "../lib/load-comparison";
 import { PageHeader, StatusBadge } from "./ui-kit";
