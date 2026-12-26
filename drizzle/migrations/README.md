@@ -2,7 +2,7 @@
 
 ## Estado del proyecto remoto
 
-El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplicadas y registradas las migraciones `0000` a `0004`. La base se creó vacía y no contiene cuentas ni expedientes reales. Las pruebas de aislamiento A/B se ejecutaron en transacciones con `ROLLBACK`.
+El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplicadas y registradas las migraciones `0000` a `0005`. La base se creó vacía y no contiene cuentas ni expedientes reales. Las pruebas de aislamiento A/B se ejecutaron en transacciones con `ROLLBACK`.
 
 ## Historial de migraciones
 
@@ -18,7 +18,7 @@ El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplica
 ## Procedimiento para otros entornos
 
 1. Crear un proyecto de staging separado. No reutilizar el proyecto Supabase ajeno identificado en la auditoría.
-2. Aplicar `0000`, `0001`, `0002`, `0003` y `0004`, en ese orden.
+2. Aplicar `0000`, `0001`, `0002`, `0003`, `0004` y `0005`, en ese orden.
 3. La migración `0000` elimina sus políticas históricas y revoca el acceso de `anon` y `authenticated` antes de terminar; `0001` repite el cierre como defensa en profundidad.
 4. Aplicar `0005` para permitir lectura autenticada del catálogo compartido. Las filas reales permanecen privadas hasta que administración las publique con `is_public = true`.
 5. Las tablas `configurations`, `calculation_runs`, `calculation_checks`, `data_conflicts` y `audit_log` siguen cerradas a clientes. Los nuevos cálculos se guardan en `workspace_records` bajo RLS.
@@ -31,12 +31,12 @@ El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplica
 - RLS está habilitado en las 16 tablas del esquema `public`.
 - `anon` no tiene privilegios de tabla en `public`.
 - `authenticated` tiene privilegios de propietario sobre las cuatro tablas nuevas: `organizations`, `organization_members`, `user_profiles` y `workspace_records`, y solo `SELECT` sobre siete tablas del catálogo técnico.
-- Las tablas de cálculo heredadas, conflictos y auditoría quedan sin políticas y sin privilegios para clientes. En ellas, RLS deniega el acceso por defecto; no es una apertura accidental.
+- Las cinco tablas de cálculos heredados, conflictos y auditoría quedan sin políticas y sin privilegios para clientes. En ellas, RLS deniega el acceso por defecto; no es una apertura accidental.
 - Las filas de catálogo solo se muestran si son demostrativas o tienen `is_public = true`; las escrituras de catálogo siguen reservadas a administración.
 - Las políticas de workspace exigen identidad autenticada, propietario y membresía activa.
 - En esta primera versión, solo el creador puede consultar los metadatos de su organización. Las invitaciones y la consulta de organizaciones compartidas quedan desactivadas hasta implementar y probar autorización sin recursión RLS.
 - Las pruebas A/B verificaron que el usuario B no puede leer, insertar, actualizar ni borrar registros del usuario A. Las pruebas terminaron con `ROLLBACK`, sin datos de prueba persistentes.
-- El Security Advisor no muestra hallazgos críticos. Los avisos informativos de RLS sin política corresponden a las 12 tablas heredadas deliberadamente cerradas.
+- El Security Advisor no muestra hallazgos críticos. Los cinco avisos informativos de RLS sin política corresponden a las tablas heredadas de cálculo, conflictos y auditoría deliberadamente cerradas.
 
 ## Ojo con 0002
 
