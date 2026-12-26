@@ -63,6 +63,9 @@ export const manufacturerParameterEvidenceSchema = z
     rightsNotes: z.string().trim().min(1),
     verifiedBy: z.string().trim().min(1).nullable(),
     verifiedAt: z.string().datetime({ offset: true }).nullable(),
+    reviewedBy: z.string().trim().min(1).nullable().default(null),
+    reviewedAt: z.string().datetime({ offset: true }).nullable().default(null),
+    reviewNotes: z.string().trim().min(1).nullable().default(null),
   })
   .superRefine((evidence, context) => {
     if (typeof evidence.parameterValue === "number" && evidence.unit === null) {
