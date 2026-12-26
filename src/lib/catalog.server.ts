@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import type { CatalogRecord, CatalogSnapshot } from "./domain";
+import type { CatalogRecord, CatalogSnapshot, JsonRecord } from "./domain";
 
 type CatalogClient = SupabaseClient<Database>;
 type CatalogTable =
@@ -60,4 +60,29 @@ export async function fetchCatalogSnapshot(client: CatalogClient): Promise<Catal
     calculation_checks: [],
     audit_log: [],
   };
+}
+
+export async function saveRecord(
+  entityName: string,
+  _id: string | undefined,
+  _values: JsonRecord,
+): Promise<{ record: CatalogRecord; versionedCopy: boolean }> {
+  throw new Error(
+    `La entidad «${entityName}» pertenece al catálogo compartido en modo lectura. La publicación y edición requieren permisos de administración.`,
+  );
+}
+
+export async function deleteRecord(entityName: string, id: string): Promise<{ deleted: boolean }> {
+  throw new Error(
+    `No se puede eliminar «${entityName}/${id}»: el catálogo compartido está en modo lectura.`,
+  );
+}
+
+export async function importRecords(
+  entityName: string,
+  rows: JsonRecord[],
+): Promise<{ imported: number; errors: { row: number; message: string }[] }> {
+  throw new Error(
+    `No se pueden importar ${rows.length} filas en «${entityName}»: la importación está reservada a administración.`,
+  );
 }
