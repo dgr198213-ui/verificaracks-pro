@@ -306,8 +306,17 @@ function AccountPage() {
           "La copia incluye organizaciones en las que esta cuenta no tiene membresía activa.",
         );
       }
+      const existingRecords = await listLocalRecords(user.id);
+      const existingIds = new Set(existingRecords.map((record) => record.id));
+      let importedCount = 0;
+      let skippedCount = 0;
       for (const record of backup.records) {
+        if (existingIds.has(record.id)) {
+          skippedCount += 1;
+          continue;
+        }
         await saveLocalRecord({ ...record, deletedAt: record.deletedAt ?? null });
+        importedCount += 1;
         if (record.syncStatus !== "synced") {
           await enqueueSyncOperation({
             id: crypto.randomUUID(),
@@ -322,7 +331,11 @@ function AccountPage() {
       }
       await refreshRecords();
       setMessage(
-        "Importación validada: " + backup.records.length + " registros restaurados localmente.",
+        "Importación validada: " +
+          importedCount +
+          " registros restaurados; " +
+          skippedCount +
+          " duplicados omitidos para no sobrescribir datos locales.",
       );
       event.currentTarget.reset();
     } catch (cause) {
