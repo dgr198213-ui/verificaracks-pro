@@ -216,9 +216,7 @@ describe("integridad del catálogo técnico", () => {
       ...materialEvidenceMap(),
       [sectionEvidenceId, evidence(sectionEvidenceId, "section.test", 1, "mm")],
     ]);
-    expect(
-      canUseSectionAndMaterialWithEvidence(section, material, evidenceById),
-    ).toBe(true);
+    expect(canUseSectionAndMaterialWithEvidence(section, material, evidenceById)).toBe(true);
     expect(
       canUseSectionAndMaterialWithEvidence(
         { ...section, materialId: "other-material" },
