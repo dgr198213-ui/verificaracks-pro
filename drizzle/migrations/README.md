@@ -20,7 +20,7 @@ remoto y documentar el impacto antes de ejecutar cualquiera.
    SELECT tablename FROM pg_tables WHERE schemaname = 'public';
    ```
 
-4. Aplicar `0003` solo después de comprobar el resultado de `0000`-`0002`. La migración 0003 concede a `authenticated` únicamente permisos sobre sus tablas nuevas y añade políticas RLS por propietario y membresía.
+4. Aplicar `0003` solo después de comprobar el resultado de `0000`-`0002`. La migración 0003 concede a `authenticated` únicamente permisos sobre sus tablas nuevas y añade políticas RLS por propietario y membresía. En esta primera versión, solo el creador puede consultar los metadatos de su organización; las invitaciones y la consulta de organizaciones compartidas quedan desactivadas hasta implementar y probar helpers de autorización sin recursión RLS.
 5. Después de aplicar, comprobar los privilegios y políticas de cada tabla:
 
    ```sql
