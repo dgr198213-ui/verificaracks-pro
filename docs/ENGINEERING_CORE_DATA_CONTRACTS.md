@@ -66,3 +66,15 @@ Siguiente incremento: definir contratos de materiales, secciones y acciones con 
 ## 5. Control de formato
 
 El documento y los módulos de este incremento se han normalizado con Prettier; la CI debe confirmar los controles completos del repositorio.
+
+## 6. Matriz de derechos de uso
+
+| Alcance | Verificación técnica | Cálculo comercial SaaS | Redistribución del contenido fuente |
+| --- | --- | --- | --- |
+| `personal_professional_use` | Permitida dentro del alcance profesional declarado | Bloqueada | Bloqueada |
+| `internal_development` | Permitida para desarrollo interno | Bloqueada | Bloqueada |
+| `commercial_saas_use_authorized` | Permitida | Permitida para los usos expresamente autorizados | No implica permiso para copiar o mostrar el contenido fuente |
+| `redistribution_permitted` | Permitida | Permitida | Permitida dentro de los límites documentados |
+| `unknown` | La trazabilidad técnica puede revisarse, pero el alcance de uso queda pendiente | Bloqueada | Bloqueada |
+
+La clasificación es un control de producto y no una interpretación legal automática. El responsable debe conservar la evidencia del permiso y describir su alcance exacto en `rightsNotes`.
