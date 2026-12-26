@@ -29,7 +29,8 @@ const sectionEvidenceId = "10000000-0000-0000-0000-0000000000c3";
 
 const evidence = (
   id: string,
-  rightsScope: ManufacturerParameterEvidence["rightsScope"] = "personal_professional_use",
+  rightsScope: ManufacturerParameterEvidence["rightsScope"] =
+    "personal_professional_use",
   parameterKey = "material.yield_strength",
   parameterValue = 235,
   unit: ManufacturerParameterEvidence["unit"] = "MPa",
@@ -148,12 +149,18 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
     expect(canUseMaterialWithEvidence(material, new Map())).toBe(false);
   });
 
-  it("permite el uso profesional con evidencia verificada y alcance explícito", () => {
+  it(
+    "permite el uso profesional con evidencia verificada y alcance explícito",
+    () => {
     const evidenceById = materialEvidenceMap();
-    expect(canUseMaterialWithEvidence(material, evidenceById, "professional")).toBe(true);
+    expect(
+      canUseMaterialWithEvidence(material, evidenceById, "professional"),
+    ).toBe(true);
   });
 
-  it("rechaza una evidencia cuyo valor no coincide aunque la clave sea correcta", () => {
+  it(
+    "rechaza una evidencia cuyo valor no coincide aunque la clave sea correcta",
+    () => {
     const evidenceById = materialEvidenceMap();
     const elasticId = materialEvidenceIds[0]!;
     evidenceById.set(
@@ -167,7 +174,9 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
       ),
     );
     expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
-      expect.arrayContaining([expect.objectContaining({ code: "value_mismatch" })]),
+      expect.arrayContaining([
+        expect.objectContaining({ code: "value_mismatch" }),
+      ]),
     );
     expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
   });
@@ -202,7 +211,9 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
       ),
     );
     expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
-      expect.arrayContaining([expect.objectContaining({ code: "unit_mismatch" })]),
+      expect.arrayContaining([
+        expect.objectContaining({ code: "unit_mismatch" }),
+      ]),
     );
     expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
   });
@@ -215,7 +226,9 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
       evidence(unrelatedId, "personal_professional_use", "beam.inertia_y"),
     );
     expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
-      expect.arrayContaining([expect.objectContaining({ code: "parameter_mismatch" })]),
+      expect.arrayContaining([
+        expect.objectContaining({ code: "parameter_mismatch" }),
+      ]),
     );
     expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
   });
@@ -223,19 +236,25 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
   it("bloquea el uso profesional si los derechos son desconocidos", () => {
     const evidenceById = materialEvidenceMap("unknown");
     expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
-      expect.arrayContaining([expect.objectContaining({ code: "rights_not_authorized" })]),
+      expect.arrayContaining([
+        expect.objectContaining({ code: "rights_not_authorized" }),
+      ]),
     );
     expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
   });
 
   it("bloquea el uso comercial sin permiso SaaS explícito", () => {
     const evidenceById = materialEvidenceMap("personal_professional_use");
-    expect(canUseMaterialWithEvidence(material, evidenceById, "commercial")).toBe(false);
+    expect(
+      canUseMaterialWithEvidence(material, evidenceById, "commercial"),
+    ).toBe(false);
   });
 
   it("permite uso comercial solo con alcance autorizado", () => {
     const evidenceById = materialEvidenceMap("commercial_saas_use_authorized");
-    expect(canUseMaterialWithEvidence(material, evidenceById, "commercial")).toBe(true);
+    expect(
+      canUseMaterialWithEvidence(material, evidenceById, "commercial"),
+    ).toBe(true);
   });
 
   it("impide mezclar evidencias de fabricantes distintos", () => {
@@ -243,9 +262,13 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
       ...evidence(sectionEvidenceId),
       manufacturerId: "10000000-0000-0000-0000-0000000000cf",
     };
-    const evidenceById = new Map([[sectionEvidenceId, otherManufacturerEvidence]]);
+    const evidenceById = new Map([
+      [sectionEvidenceId, otherManufacturerEvidence],
+    ]);
     expect(inspectSectionEvidence(section, evidenceById)).toEqual(
-      expect.arrayContaining([expect.objectContaining({ code: "manufacturer_mismatch" })]),
+      expect.arrayContaining([
+        expect.objectContaining({ code: "manufacturer_mismatch" }),
+      ]),
     );
     expect(canUseSectionWithEvidence(section, evidenceById)).toBe(false);
   });
