@@ -1,4 +1,5 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import {
   ENTITY_CONFIG,
   VERSIONED_ENTITIES,
@@ -12,7 +13,7 @@ import {
 import { validateConflict } from "./conflict-rules";
 import { normalizeSha256 } from "./document-integrity";
 
-type CatalogClient = typeof supabaseAdmin;
+type CatalogClient = SupabaseClient<Database>;
 type CatalogTable = Parameters<CatalogClient["from"]>[0];
 
 async function fetchTable(client: CatalogClient, table: string): Promise<CatalogRecord[]> {
@@ -25,8 +26,7 @@ async function fetchTable(client: CatalogClient, table: string): Promise<Catalog
   return (data ?? []) as unknown as CatalogRecord[];
 }
 
-export async function fetchCatalogSnapshot(): Promise<CatalogSnapshot> {
-  const client = supabaseAdmin;
+export async function fetchCatalogSnapshot(client: CatalogClient): Promise<CatalogSnapshot> {
   const [
     manufacturers,
     system_families,
@@ -48,11 +48,11 @@ export async function fetchCatalogSnapshot(): Promise<CatalogSnapshot> {
     fetchTable(client, "evidence_sources"),
     fetchTable(client, "components"),
     fetchTable(client, "load_tables"),
-    fetchTable(client, "data_conflicts"),
-    fetchTable(client, "configurations"),
-    fetchTable(client, "calculation_runs"),
-    fetchTable(client, "calculation_checks"),
-    fetchTable(client, "audit_log"),
+    Promise.resolve([]),
+    Promise.resolve([]),
+    Promise.resolve([]),
+    Promise.resolve([]),
+    Promise.resolve([]),
   ]);
   return {
     manufacturers,
@@ -190,7 +190,7 @@ async function validateVerification(
 export async function saveRecord(entityName: string, id: string | undefined, values: JsonRecord) {
   if (!isCatalogEntity(entityName)) throw new Error("Entidad de catálogo no válida.");
   const entity = entityName;
-  const client = supabaseAdmin;
+  throw new Error("El catálogo compartido está en modo lectura. La publicación y edición requieren permisos de administración.");
   const payload: JsonRecord = {};
   for (const field of ENTITY_CONFIG[entity].fields) {
     const normalized = normalizeField(field, values[field.key]);
@@ -231,6 +231,7 @@ export async function deleteRecord(entityName: string, id: string) {
 
 export async function importRecords(entityName: string, rows: JsonRecord[]) {
   if (!isCatalogEntity(entityName)) throw new Error("Entidad de catálogo no válida.");
+  throw new Error("La importación del catálogo está reservada a administración.");
   const errors: { row: number; message: string }[] = [];
   let imported = 0;
   for (let index = 0; index < rows.length; index += 1) {
