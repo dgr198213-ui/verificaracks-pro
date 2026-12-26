@@ -1,7 +1,8 @@
 const DB_PREFIX = "verificaracks-local-v1-";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const RECORDS_STORE = "records";
 const SYNC_STORE = "syncQueue";
+const FILES_STORE = "files";
 
 export type LocalSyncStatus = "pending" | "synced" | "conflict";
 export interface LocalWorkspaceRecord {
@@ -14,6 +15,15 @@ export interface LocalWorkspaceRecord {
   updatedAt: string;
   deletedAt?: string | null;
   syncStatus: LocalSyncStatus;
+}
+export interface LocalWorkspaceFile {
+  id: string;
+  userId: string;
+  organizationId: string;
+  fileName: string;
+  mimeType: string;
+  blob: Blob;
+  updatedAt: string;
 }
 export interface LocalSyncOperation {
   id: string;
@@ -50,6 +60,11 @@ function openUserDatabase(userId: string): Promise<IDBDatabase> {
         const queue = database.createObjectStore(SYNC_STORE, { keyPath: "id" });
         queue.createIndex("queuedAt", "queuedAt");
         queue.createIndex("recordId", "recordId");
+      }
+      if (!database.objectStoreNames.contains(FILES_STORE)) {
+        const files = database.createObjectStore(FILES_STORE, { keyPath: "id" });
+        files.createIndex("organizationId", "organizationId");
+        files.createIndex("updatedAt", "updatedAt");
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -118,6 +133,26 @@ export async function removeLocalRecord(userId: string, recordId: string): Promi
   await runTransaction(userId, [RECORDS_STORE], "readwrite", (tx) =>
     tx.objectStore(RECORDS_STORE).delete(recordId),
   );
+}
+
+export async function saveLocalFile(file: LocalWorkspaceFile): Promise<void> {
+  assertUserId(file.userId);
+  if (!file.id || !file.organizationId || !(file.blob instanceof Blob)) {
+    throw new Error("El archivo local debe incluir id, organización y contenido Blob.");
+  }
+  await runTransaction(file.userId, [FILES_STORE], "readwrite", (tx) =>
+    tx.objectStore(FILES_STORE).put(file),
+  );
+}
+
+export async function getLocalFile(userId: string, fileId: string): Promise<Blob | null> {
+  const file = await runTransaction<LocalWorkspaceFile | undefined>(
+    userId,
+    [FILES_STORE],
+    "readonly",
+    (tx) => tx.objectStore(FILES_STORE).get(fileId),
+  );
+  return file?.userId === userId ? file.blob : null;
 }
 
 export async function enqueueSyncOperation(operation: LocalSyncOperation): Promise<void> {

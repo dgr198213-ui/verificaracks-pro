@@ -19,14 +19,14 @@ async function fetchTable(client: CatalogClient, table: CatalogTable): Promise<C
     .order("created_at", { ascending: false })
     .limit(5000);
   if (error) throw new Error(`No se pudo consultar el catálogo ${table}: ${error.message}`);
-  return (data ?? []) as unknown as CatalogRecord[];
+  return ((data ?? []) as unknown as CatalogRecord[]).filter((row) => {
+    if (row["is_demo"] === true) return false;
+    if (table === "evidence_sources" && row["origin_type"] === "demostración") return false;
+    return true;
+  });
 }
 
-/**
- * El cliente procede de requireSupabaseAuth y conserva el JWT del usuario.
- * Solo consulta catálogo publicado o demostraciones mediante RLS.
- * Los expedientes y registros privados nunca se mezclan en este snapshot.
- */
+/** El catálogo común solo presenta filas publicadas; los datos privados se gestionan en workspace_records. */
 export async function fetchCatalogSnapshot(client: CatalogClient): Promise<CatalogSnapshot> {
   const [
     manufacturers,

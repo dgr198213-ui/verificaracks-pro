@@ -9,7 +9,6 @@ import {
   GitCompareArrows,
   History,
   LayoutDashboard,
-  LibraryBig,
   ListChecks,
   ClipboardList,
   Menu,
@@ -24,13 +23,12 @@ import {
 
 const navigation = [
   { path: "/", label: "Panel de control", icon: LayoutDashboard },
-  { path: "/fabricantes", label: "Fabricantes", icon: Factory },
   { path: "/sistemas", label: "Sistemas", icon: Boxes },
   { path: "/modelos", label: "Modelos y componentes", icon: ComponentIcon },
   { path: "/tablas-cargas", label: "Tablas de cargas", icon: TableProperties },
   { path: "/configurador", label: "Configurador / cálculo", icon: Calculator },
   { path: "/comparador", label: "Comparador", icon: GitCompareArrows },
-  { path: "/biblioteca", label: "Biblioteca técnica", icon: LibraryBig },
+  { path: "/biblioteca", label: "Fabricantes y documentos", icon: Factory },
   { path: "/trazabilidad", label: "Trazabilidad", icon: History },
   { path: "/cargas-previstas", label: "Peso previsto", icon: ClipboardList },
   { path: "/contradicciones", label: "Contradicciones", icon: GitCompareArrows },
@@ -125,8 +123,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               Persistencia activa
             </div>
             <p className="mt-1.5 text-[11px] leading-5 text-sidebar-muted">
-              IndexedDB conserva tu espacio local por usuario. La sincronización en nube se
-              habilitará con controles de organización.
+              Los fabricantes y documentos se guardan en una nube privada; IndexedDB conserva una
+              copia local de los metadatos y archivos descargados.
             </p>
           </div>
         ) : null}
