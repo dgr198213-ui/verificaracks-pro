@@ -79,7 +79,10 @@ const material: StructuralMaterial = {
   density: { value: 7850, unit: "kg_per_m3" },
   yieldStrength: { value: 235, unit: "MPa" },
   ultimateStrength: { value: 360, unit: "MPa" },
-  thicknessRange: { min: { value: 1, unit: "mm" }, max: { value: 3, unit: "mm" } },
+  thicknessRange: {
+    min: { value: 1, unit: "mm" },
+    max: { value: 3, unit: "mm" },
+  },
   sourceEvidenceIds: materialEvidenceIds,
   verificationStatus: "verified",
   verifiedBy: "Revisor técnico",
@@ -252,10 +255,15 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
       ...materialEvidenceMap(),
       [sectionEvidenceId, evidence(sectionEvidenceId)],
     ]);
-    expect(canUseSectionAndMaterialWithEvidence(section, material, evidenceById)).toBe(true);
+    expect(
+      canUseSectionAndMaterialWithEvidence(section, material, evidenceById),
+    ).toBe(true);
     expect(
       canUseSectionAndMaterialWithEvidence(
-        { ...section, materialId: "10000000-0000-0000-0000-0000000000ce" },
+        {
+          ...section,
+          materialId: "10000000-0000-0000-0000-0000000000ce",
+        },
         material,
         evidenceById,
       ),
