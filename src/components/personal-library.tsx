@@ -38,6 +38,7 @@ import {
 } from "../engineering/core/units";
 import { buildManufacturerParameterEvidence } from "../lib/manufacturer-evidence";
 import { PageHeader } from "./ui-kit";
+import { XlsxImportPreview } from "./xlsx-import-preview";
 
 const BUCKET = "manufacturer-documents";
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -855,6 +856,7 @@ export function PersonalLibrary() {
         </section>
       </div>
 
+      <XlsxImportPreview />
       <section className="panel mt-5 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
           <div>
