@@ -13,8 +13,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_URL: https://example.supabase.co
-      SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      SUPABASE_URL: https://kphiinecbdqsonchlowj.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_Aann2RcafVQK3_8Iqzb8oQ_ImZFUV_K
+      VITE_SUPABASE_URL: https://kphiinecbdqsonchlowj.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Aann2RcafVQK3_8Iqzb8oQ_ImZFUV_K
       SUPABASE_SERVICE_ROLE_KEY: sb_secret_ci_placeholder
       SESSION_SECRET: ci-session-secret-placeholder-change-before-use
       SITE_PASSWORD: ci-only-placeholder
