@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import type { CatalogRecord, CatalogSnapshot, JsonRecord } from "./domain";
+import type { CatalogRecord, CatalogSnapshot } from "./domain";
 
 type CatalogClient = SupabaseClient<Database>;
 type CatalogTable =
@@ -19,14 +19,14 @@ async function fetchTable(client: CatalogClient, table: CatalogTable): Promise<C
     .order("created_at", { ascending: false })
     .limit(5000);
   if (error) throw new Error(`No se pudo consultar el catálogo ${table}: ${error.message}`);
-  return (data ?? []) as unknown as CatalogRecord[];
+  return ((data ?? []) as unknown as CatalogRecord[]).filter((row) => {
+    if (row.is_demo === true) return false;
+    if (table === "evidence_sources" && row.origin_type === "demostración") return false;
+    return true;
+  });
 }
 
-/**
- * El cliente procede de requireSupabaseAuth y conserva el JWT del usuario.
- * Solo consulta catálogo publicado o demostraciones mediante RLS.
- * Los expedientes y registros privados nunca se mezclan en este snapshot.
- */
+/** El catálogo común solo presenta filas publicadas; los datos privados se gestionan en workspace_records. */
 export async function fetchCatalogSnapshot(client: CatalogClient): Promise<CatalogSnapshot> {
   const [
     manufacturers,
@@ -60,29 +60,4 @@ export async function fetchCatalogSnapshot(client: CatalogClient): Promise<Catal
     calculation_checks: [],
     audit_log: [],
   };
-}
-
-export async function saveRecord(
-  entityName: string,
-  _id: string | undefined,
-  _values: JsonRecord,
-): Promise<{ record: CatalogRecord; versionedCopy: boolean }> {
-  throw new Error(
-    `La entidad «${entityName}» pertenece al catálogo compartido en modo lectura. La publicación y edición requieren permisos de administración.`,
-  );
-}
-
-export async function deleteRecord(entityName: string, id: string): Promise<{ deleted: boolean }> {
-  throw new Error(
-    `No se puede eliminar «${entityName}/${id}»: el catálogo compartido está en modo lectura.`,
-  );
-}
-
-export async function importRecords(
-  entityName: string,
-  rows: JsonRecord[],
-): Promise<{ imported: number; errors: { row: number; message: string }[] }> {
-  throw new Error(
-    `No se pueden importar ${rows.length} filas en «${entityName}»: la importación está reservada a administración.`,
-  );
 }
