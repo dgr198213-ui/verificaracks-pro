@@ -85,7 +85,6 @@ const material: StructuralMaterial = {
   notes: "Datos ficticios exclusivos para pruebas.",
 };
 
-
 const materialEvidenceMap = (
   rightsScope: ManufacturerParameterEvidence["rightsScope"] = "personal_professional_use",
 ) =>
