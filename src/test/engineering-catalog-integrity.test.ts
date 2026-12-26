@@ -98,7 +98,16 @@ const materialEvidenceMap = (
         rightsScope,
         materialEvidenceKeys[index],
         [210, 81, 235, 0.3, 7850, 360, 1, 3][index],
-        ["GPa", "GPa", "MPa", "ratio", "kg_per_m3", "MPa", "mm", "mm"][index] as ManufacturerParameterEvidence["unit"],
+        [
+          "GPa",
+          "GPa",
+          "MPa",
+          "ratio",
+          "kg_per_m3",
+          "MPa",
+          "mm",
+          "mm",
+        ][index] as ManufacturerParameterEvidence["unit"],
       ),
     ]),
   );
