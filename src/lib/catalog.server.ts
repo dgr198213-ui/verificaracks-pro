@@ -20,8 +20,8 @@ async function fetchTable(client: CatalogClient, table: CatalogTable): Promise<C
     .limit(5000);
   if (error) throw new Error(`No se pudo consultar el catálogo ${table}: ${error.message}`);
   return ((data ?? []) as unknown as CatalogRecord[]).filter((row) => {
-    if (row.is_demo === true) return false;
-    if (table === "evidence_sources" && row.origin_type === "demostración") return false;
+    if (row["is_demo"] === true) return false;
+    if (table === "evidence_sources" && row["origin_type"] === "demostración") return false;
     return true;
   });
 }
