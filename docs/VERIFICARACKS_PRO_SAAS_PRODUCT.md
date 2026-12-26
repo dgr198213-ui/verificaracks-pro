@@ -1,10 +1,10 @@
 # VerificaRacks Pro SaaS — definición de producto y arquitectura
 
-**Estado:** propuesta de producto y arquitectura; no equivale a implementación ni a validación técnica/legal.  
-**Mercado inicial:** ingenieros independientes y empresas (B2B y profesional individual).  
-**Geografía de lanzamiento:** España.  
-**Firma:** flujo integrado en la plataforma con soporte de proveedores/certificados externos.  
-**Repositorio de referencia:** `dgr198213-ui/verificaracks-pro`.
+- **Estado:** propuesta de producto y arquitectura; no equivale a implementación ni a validación técnica/legal.
+- **Mercado inicial:** ingenieros independientes y empresas (B2B y profesional individual).
+- **Geografía de lanzamiento:** España.
+- **Firma:** flujo integrado en la plataforma con soporte de proveedores/certificados externos.
+- **Repositorio de referencia:** `dgr198213-ui/verificaracks-pro`.
 
 ## 1. Resumen ejecutivo
 
@@ -115,18 +115,16 @@ La interfaz distinguirá firma electrónica simple, avanzada y cualificada segú
 Mantener React, TypeScript, TanStack Start/Router, TanStack Query, Zod, Supabase/PostgreSQL y Vitest. Evolucionar el repositorio como monolito modular. No introducir microservicios hasta que carga, disponibilidad o independencia de despliegue lo justifiquen.
 
 ### 4.2 Capas
-| Capa         | Responsabilidad                                   | Implementación objetivo               |
-| ------------ | ------------------------------------------------- | ------------------------------------- |
-| UI           | Panel, expedientes, editor, biblioteca y revisión | React + TanStack Router               |
-| Aplicación   | Casos de uso, validación y autorización           | TanStack Start server functions + Zod |
-| Identidad    | Sesión, MFA, recuperación                         | Supabase Auth                         |
-| Multi-tenant | Organizaciones, membresías y permisos             | PostgreSQL + RLS                      |
-| Dominio      | Proyectos, catálogo, revisiones y estados         | Módulos TypeScript                    |
-| Ingeniería   | Adaptadores y motores puros/versionados           | TypeScript + Vitest                   |
-| Archivos     | Originales, planos, informes y evidencias         | Supabase Storage privado              |
-| Procesos     | PDF, tareas largas, notificaciones y firma        | Worker/cola asíncrona                 |
-| Comercial    | Suscripciones, pagos y cuotas                     | Adaptador PSP y webhooks              |
-| Operación    | Logs, métricas, alertas y auditoría               | Logging estructurado y monitorización |
+- **UI:** panel, expedientes, editor, biblioteca y revisión (React + TanStack Router).
+- **Aplicación:** casos de uso, validación y autorización (TanStack Start server functions + Zod).
+- **Identidad:** sesión, MFA y recuperación (Supabase Auth).
+- **Multi-tenant:** organizaciones, membresías y permisos (PostgreSQL + RLS).
+- **Dominio:** proyectos, catálogo, revisiones y estados (módulos TypeScript).
+- **Ingeniería:** adaptadores y motores puros/versionados (TypeScript + Vitest).
+- **Archivos:** originales, planos, informes y evidencias (Supabase Storage privado).
+- **Procesos:** PDF, tareas largas, notificaciones y firma (worker/cola asíncrona).
+- **Comercial:** suscripciones, pagos y cuotas (adaptador PSP y webhooks).
+- **Operación:** logs, métricas, alertas y auditoría (logging estructurado y monitorización).
 
 ### 4.3 Módulos de dominio
 `identity`, `organizations`, `projects`, `catalog`, `engineering`, `calculation`, `verification`, `documents`, `signatures`, `billing`, `audit`, `notifications`.
@@ -190,12 +188,10 @@ Los proveedores concretos se seleccionarán tras comparar cumplimiento, costes, 
 ## 6. Modelo comercial
 
 ### 6.1 Estructura de oferta
-| Plan         | Cliente                        | Forma de cobro                         | Alcance orientativo                                                 |
-| ------------ | ------------------------------ | -------------------------------------- | ------------------------------------------------------------------- |
-| Profesional  | Ingeniero independiente        | Suscripción individual                 | Usuario, biblioteca, proyectos y cuota mensual                      |
-| Proyecto     | Profesional ocasional          | Pago por expediente                    | Acceso temporal a un proyecto y entregables                         |
-| Empresa      | Equipos                        | Suscripción por organización / puestos | Miembros, roles, colaboración, auditoría y cuota de uso             |
-| Empresa Plus | Organizaciones con más volumen | Contrato                               | Límites ampliados, soporte, integraciones y condiciones específicas |
+- **Profesional:** ingeniero independiente; suscripción individual; usuario, biblioteca, proyectos y cuota mensual.
+- **Proyecto:** profesional ocasional; pago por expediente; acceso temporal a un proyecto y entregables.
+- **Empresa:** equipos; suscripción por organización o puestos; miembros, roles, colaboración, auditoría y cuota de uso.
+- **Empresa Plus:** organizaciones con más volumen; contrato; límites ampliados, soporte, integraciones y condiciones específicas.
 
 Complementos facturables potenciales: proyectos adicionales, almacenamiento extra, paquetes de cálculo de alto consumo, firma de terceros, exportaciones avanzadas, API e integraciones.
 
