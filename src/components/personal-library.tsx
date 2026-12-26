@@ -506,20 +506,25 @@ export function PersonalLibrary() {
 
   async function persistParameterEvidenceUpdate(
     evidence: ManufacturerParameterEvidence,
-  ): Promise<void> {
+  ): Promise<boolean> {
     if (!userId || !organization || !online) {
       throw new Error("Conéctate y accede a tu espacio para guardar la revisión.");
     }
 
     const now = new Date().toISOString();
-    const { error: updateError } = await supabase
+    const { data: updatedRecord, error: updateError } = await supabase
       .from("workspace_records")
       .update({ payload: evidence, local_updated_at: now })
       .eq("id", evidence.id)
       .eq("organization_id", organization.id)
       .eq("owner_id", userId)
-      .eq("record_type", "manufacturer_parameter_evidence");
+      .eq("record_type", "manufacturer_parameter_evidence")
+      .select("id")
+      .single();
     if (updateError) throw updateError;
+    if (!updatedRecord) {
+      throw new Error("No se encontró el registro autorizado para guardar la revisión.");
+    }
 
     setParameterEvidence((current) =>
       current.map((entry) => (entry.id === evidence.id ? evidence : entry)),
@@ -536,11 +541,9 @@ export function PersonalLibrary() {
         updatedAt: now,
         syncStatus: "synced",
       });
-      setMessage("Revisión guardada en la nube privada y en la copia local.");
+      return true;
     } catch {
-      setMessage(
-        "Revisión guardada en la nube privada. No se pudo actualizar la copia local; vuelve a sincronizar al recuperar conexión.",
-      );
+      return false;
     }
   }
 
@@ -551,8 +554,12 @@ export function PersonalLibrary() {
     setMessage("");
     try {
       const updated = beginManufacturerEvidenceReview(entry);
-      await persistParameterEvidenceUpdate(updated);
-      setMessage("Revisión iniciada. Comprueba el dato contra el documento original.");
+      const localSaved = await persistParameterEvidenceUpdate(updated);
+      setMessage(
+        localSaved
+          ? "Revisión iniciada y guardada en la nube y en la copia local. Comprueba el dato contra el documento original."
+          : "Revisión iniciada en la nube privada, pero no se pudo actualizar la copia local.",
+      );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo iniciar la revisión.");
     } finally {
@@ -588,20 +595,18 @@ export function PersonalLibrary() {
         new Date().toISOString(),
         notes,
       );
-      await persistParameterEvidenceUpdate(updated);
-      if (decision === "verified") {
-        setMessage(
-          "Parámetro verificado técnicamente. El permiso comercial continúa siendo un control independiente.",
-        );
-      } else if (decision === "contradictory") {
-        setMessage(
-          "Contradicción registrada. El parámetro no puede utilizarse como evidencia verificada.",
-        );
-      } else {
-        setMessage(
-          "Parámetro rechazado. El motivo queda registrado y no podrá utilizarse en cálculos.",
-        );
-      }
+      const localSaved = await persistParameterEvidenceUpdate(updated);
+      const decisionMessage =
+        decision === "verified"
+          ? "Parámetro verificado técnicamente. El permiso comercial continúa siendo un control independiente."
+          : decision === "contradictory"
+            ? "Contradicción registrada. El parámetro no puede utilizarse como evidencia verificada."
+            : "Parámetro rechazado. El motivo queda registrado y no podrá utilizarse en cálculos.";
+      setMessage(
+        localSaved
+          ? `${decisionMessage} Cambios guardados también en la copia local.`
+          : `${decisionMessage} La nube está actualizada, pero falló la copia local.`,
+      );
       formElement.reset();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "No se pudo guardar la decisión.");
