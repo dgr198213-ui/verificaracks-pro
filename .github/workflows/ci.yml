@@ -27,12 +27,6 @@ jobs:
           bun-version: latest
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Temporary format diagnostic
-        run: |
-          bunx prettier --write src/lib/local-first/backup.ts
-          printf 'FILE_START:src/lib/local-first/backup.ts\n'
-          base64 -w0 src/lib/local-first/backup.ts
-          printf '\nFILE_END:src/lib/local-first/backup.ts\n'
       - name: Check formatting
         run: bun run format:check
       - name: Type check
