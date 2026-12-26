@@ -23,14 +23,14 @@ No copiar ni reutilizar material de un tercero por el mero hecho de tener acceso
 
 ## 3. Clasificación de información y derechos
 
-| Categoría | Ejemplos | Uso permitido por defecto | Publicación en catálogo común |
-|---|---|---|---|
-| Creación propia | Código original, textos, esquemas y modelos propios | Según titularidad y licencia del producto | Solo tras revisión de titularidad y calidad |
-| Información pública | Datos publicados legítimamente en web o registros | Según términos, derechos y límites de la fuente | No automática; revisar licencia, atribución y restricciones |
-| Material licenciado | Manuales, planos, tablas y datasets bajo licencia | Solo dentro del alcance de la licencia | Solo si la licencia autoriza redistribución/publicación |
-| Aportación de cliente | Planos, informes, mediciones, cálculos, precios y expedientes | Para prestar el servicio contratado y según instrucciones | Prohibida por defecto |
-| Información confidencial/restringida | Secretos comerciales, credenciales, datos personales y documentos bajo NDA | Solo con base jurídica, autorización y controles aplicables | Prohibida salvo autorización expresa y compatible |
-| Datos derivados | Extracciones, normalizaciones, índices, embeddings, resúmenes y resultados | Depende de derechos de origen, contrato y finalidad | No se presume que sean libres por estar transformados |
+| Categoría                            | Ejemplos                                                                   | Uso permitido por defecto                                   | Publicación en catálogo común                               |
+| ------------------------------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
+| Creación propia                      | Código original, textos, esquemas y modelos propios                        | Según titularidad y licencia del producto                   | Solo tras revisión de titularidad y calidad                 |
+| Información pública                  | Datos publicados legítimamente en web o registros                          | Según términos, derechos y límites de la fuente             | No automática; revisar licencia, atribución y restricciones |
+| Material licenciado                  | Manuales, planos, tablas y datasets bajo licencia                          | Solo dentro del alcance de la licencia                      | Solo si la licencia autoriza redistribución/publicación     |
+| Aportación de cliente                | Planos, informes, mediciones, cálculos, precios y expedientes              | Para prestar el servicio contratado y según instrucciones   | Prohibida por defecto                                       |
+| Información confidencial/restringida | Secretos comerciales, credenciales, datos personales y documentos bajo NDA | Solo con base jurídica, autorización y controles aplicables | Prohibida salvo autorización expresa y compatible           |
+| Datos derivados                      | Extracciones, normalizaciones, índices, embeddings, resúmenes y resultados | Depende de derechos de origen, contrato y finalidad         | No se presume que sean libres por estar transformados       |
 
 La transformación de un documento no elimina automáticamente derechos de autor, confidencialidad, secreto empresarial ni restricciones contractuales.
 
