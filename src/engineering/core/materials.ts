@@ -33,8 +33,16 @@ export const structuralMaterialSchema = z
     notes: z.string(),
   })
   .superRefine((material, context) => {
-    const minMm = convertUnit(material.thicknessRange.min.value, material.thicknessRange.min.unit, "mm");
-    const maxMm = convertUnit(material.thicknessRange.max.value, material.thicknessRange.max.unit, "mm");
+    const minMm = convertUnit(
+      material.thicknessRange.min.value,
+      material.thicknessRange.min.unit,
+      "mm",
+    );
+    const maxMm = convertUnit(
+      material.thicknessRange.max.value,
+      material.thicknessRange.max.unit,
+      "mm",
+    );
     if (minMm >= maxMm) {
       context.addIssue({
         code: "custom",
@@ -75,12 +83,23 @@ export function canUseMaterialAtThickness(
   material: StructuralMaterial,
   thickness: EngineeringQuantity,
 ): boolean {
-  if (!canUseMaterialInCalculation(material) || quantitySchemaFor("length").safeParse(thickness).success === false) {
+  if (
+    !canUseMaterialInCalculation(material) ||
+    quantitySchemaFor("length").safeParse(thickness).success === false
+  ) {
     return false;
   }
 
   const thicknessMm = convertUnit(thickness.value, thickness.unit, "mm");
-  const minMm = convertUnit(material.thicknessRange.min.value, material.thicknessRange.min.unit, "mm");
-  const maxMm = convertUnit(material.thicknessRange.max.value, material.thicknessRange.max.unit, "mm");
+  const minMm = convertUnit(
+    material.thicknessRange.min.value,
+    material.thicknessRange.min.unit,
+    "mm",
+  );
+  const maxMm = convertUnit(
+    material.thicknessRange.max.value,
+    material.thicknessRange.max.unit,
+    "mm",
+  );
   return thicknessMm >= minMm && thicknessMm <= maxMm;
 }

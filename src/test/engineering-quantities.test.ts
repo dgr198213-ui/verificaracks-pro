@@ -11,6 +11,8 @@ describe("esquemas de cantidades dimensionales", () => {
   });
 
   it("rechaza magnitudes no finitas", () => {
-    expect(quantitySchemaFor("force").safeParse({ value: Number.POSITIVE_INFINITY, unit: "kN" }).success).toBe(false);
+    expect(
+      quantitySchemaFor("force").safeParse({ value: Number.POSITIVE_INFINITY, unit: "kN" }).success,
+    ).toBe(false);
   });
 });

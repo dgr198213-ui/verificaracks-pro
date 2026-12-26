@@ -12,6 +12,7 @@
 El contrato de material registra designación, grado, tipo, referencia y edición de norma de producto, módulos elásticos, coeficiente de Poisson, densidad, resistencias y rango de espesor.
 
 Reglas:
+
 - Los módulos y resistencias usan unidades de tensión.
 - Densidad, longitud y demás magnitudes se validan por dimensión.
 - El rango de espesor debe ser creciente.
@@ -30,6 +31,7 @@ Una sección perforada requiere patrón, paso, dimensiones de hueco y fuente. Si
 ## 4. Acciones y combinaciones
 
 Los componentes de acción son discriminados por efecto:
+
 - Fuerza puntual.
 - Carga lineal.
 - Presión superficial.

@@ -1,10 +1,7 @@
 import { z } from "zod";
 import { databaseIdSchema } from "../../lib/domain";
 import { EVIDENCE_VERIFICATION_STATUSES } from "./evidence";
-import {
-  positiveQuantitySchemaFor,
-  quantitySchemaFor,
-} from "./quantities";
+import { positiveQuantitySchemaFor, quantitySchemaFor } from "./quantities";
 
 const positiveForce = positiveQuantitySchemaFor("force");
 const positiveLineLoad = positiveQuantitySchemaFor("line_load");

@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  canUseSectionInCalculation,
-  structuralSectionSchema,
-} from "../engineering/core/sections";
+import { canUseSectionInCalculation, structuralSectionSchema } from "../engineering/core/sections";
 
 const section = {
   id: "10000000-0000-0000-0000-0000000000b1",
