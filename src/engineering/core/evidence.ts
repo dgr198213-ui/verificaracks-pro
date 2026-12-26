@@ -24,7 +24,7 @@ export const EVIDENCE_ORIGINS = [
 export const EVIDENCE_RIGHTS_SCOPES = [
   "personal_professional_use",
   "internal_development",
-  "commercial_saas_review_required",
+  "commercial_saas_use_authorized",
   "redistribution_permitted",
   "unknown",
 ] as const;
@@ -92,13 +92,6 @@ export const manufacturerParameterEvidenceSchema = z
         }
       }
 
-      if (evidence.rightsScope === "unknown") {
-        context.addIssue({
-          code: "custom",
-          path: ["rightsScope"],
-          message: "No se puede verificar un dato con derechos de uso desconocidos.",
-        });
-      }
     }
   });
 
@@ -111,7 +104,22 @@ export function canUseAsVerifiedEvidence(evidence: ManufacturerParameterEvidence
     evidence.sourcePage !== null &&
     evidence.sourceSha256 !== null &&
     evidence.verifiedBy !== null &&
-    evidence.verifiedAt !== null &&
-    evidence.rightsScope !== "unknown"
+    evidence.verifiedAt !== null
   );
+}
+
+export function canUseInCommercialCalculation(
+  evidence: ManufacturerParameterEvidence,
+): boolean {
+  return (
+    canUseAsVerifiedEvidence(evidence) &&
+    (evidence.rightsScope === "commercial_saas_use_authorized" ||
+      evidence.rightsScope === "redistribution_permitted")
+  );
+}
+
+export function canRedistributeSourceContent(
+  evidence: ManufacturerParameterEvidence,
+): boolean {
+  return evidence.rightsScope === "redistribution_permitted";
 }
