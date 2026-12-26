@@ -57,12 +57,11 @@ GRANT SELECT, INSERT, UPDATE ON public.user_profiles TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.workspace_records TO authenticated;
 GRANT ALL ON public.organizations, public.organization_members, public.user_profiles, public.workspace_records TO service_role;
 
-CREATE POLICY organizations_select_member_or_creator ON public.organizations
+-- Until invitations are implemented, only the creator can resolve organization metadata.
+-- This avoids a recursive RLS dependency between organizations and organization_members.
+CREATE POLICY organizations_select_creator ON public.organizations
   FOR SELECT TO authenticated
-  USING (created_by = (select auth.uid()) OR EXISTS (
-    SELECT 1 FROM public.organization_members m
-    WHERE m.organization_id = id AND m.user_id = (select auth.uid()) AND m.status = 'active'
-  ));
+  USING (created_by = (select auth.uid()));
 CREATE POLICY organizations_insert_creator ON public.organizations
   FOR INSERT TO authenticated WITH CHECK (created_by = (select auth.uid()));
 CREATE POLICY organizations_update_admin ON public.organizations
