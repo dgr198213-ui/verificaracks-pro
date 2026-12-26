@@ -103,13 +103,12 @@ function UnlockPage() {
           </div>
         )}
         <p className="mt-5 text-center text-xs text-muted-foreground">
-          \n ¿Tienes cuenta personal?{" "}
+          ¿Tienes cuenta personal?{" "}
           <Link to="/cuenta" className="font-medium text-primary underline underline-offset-4">
             Accede a tu espacio de trabajo
           </Link>
-          .\n{" "}
+          .
         </p>
-        \n{" "}
         <p className="mt-6 text-[11px] leading-5 text-muted-foreground">
           La sesión desbloqueada se conserva durante siete días en este navegador. Esta contraseña
           compartida no identifica a cada persona usuaria.
