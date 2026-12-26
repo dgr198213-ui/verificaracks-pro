@@ -645,7 +645,11 @@ export function CatalogManager({
           }
           action={
             !hasFilters ? (
-              <button className="button-secondary" disabled={catalogReadOnly} onClick={() => setEditing("new")}>
+              <button
+                className="button-secondary"
+                disabled={catalogReadOnly}
+                onClick={() => setEditing("new")}
+              >
                 <Plus className="size-4" />
                 Añadir {config.singular}
               </button>
