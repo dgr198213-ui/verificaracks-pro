@@ -68,10 +68,10 @@ function runTransaction<T>(
     new Promise<T>((resolve, reject) => {
       const transaction = database.transaction(stores, mode);
       const request = action(transaction);
-      let result: T;
+      let result: T | undefined;
       request.onsuccess = () => { result = request.result; };
       request.onerror = () => reject(request.error ?? new Error("Operación IndexedDB fallida."));
-      transaction.oncomplete = () => { database.close(); resolve(result); };
+      transaction.oncomplete = () => { database.close(); resolve(result as T); };
       transaction.onerror = () => { database.close(); reject(transaction.error ?? new Error("Transacción IndexedDB fallida.")); };
       transaction.onabort = () => { database.close(); reject(transaction.error ?? new Error("Transacción IndexedDB cancelada.")); };
     }),
