@@ -6,13 +6,13 @@ El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplica
 
 ## Historial de migraciones
 
-| Archivo | Función |
-| --- | --- |
-| `0000_create_verificaracks_core.sql` | Crea las tablas de catálogo, cálculo y auditoría, con datos iniciales de demostración. Cierra el acceso público antes de terminar. |
-| `0001_lock_down_public_data_access.sql` | Repite el cierre de privilegios y elimina las políticas históricas del catálogo. |
-| `0002_document_provenance_and_conflicts.sql` | Añade procedencia documental, hash SHA-256, restricciones de estados, auditoría append-only y contradicciones. |
-| `0003_user_workspaces_and_memberships.sql` | Crea organizaciones, membresías iniciales, perfiles y registros remotos privados por usuario con RLS. |
-| `0004_rls_policy_performance.sql` | Optimiza la evaluación de claims JWT en políticas RLS e indexa el creador de organización. |
+| Archivo                                      | Función                                                                                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `0000_create_verificaracks_core.sql`         | Crea las tablas de catálogo, cálculo y auditoría, con datos iniciales de demostración. Cierra el acceso público antes de terminar. |
+| `0001_lock_down_public_data_access.sql`      | Repite el cierre de privilegios y elimina las políticas históricas del catálogo.                                                   |
+| `0002_document_provenance_and_conflicts.sql` | Añade procedencia documental, hash SHA-256, restricciones de estados, auditoría append-only y contradicciones.                     |
+| `0003_user_workspaces_and_memberships.sql`   | Crea organizaciones, membresías iniciales, perfiles y registros remotos privados por usuario con RLS.                              |
+| `0004_rls_policy_performance.sql`            | Optimiza la evaluación de claims JWT en políticas RLS e indexa el creador de organización.                                         |
 
 ## Procedimiento para otros entornos
 
