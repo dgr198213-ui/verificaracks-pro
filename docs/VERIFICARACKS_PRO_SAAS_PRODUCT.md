@@ -12,7 +12,7 @@ VerificaRacks Pro será una plataforma SaaS especializada en ingeniería de sist
 
 No será una calculadora genérica ni un certificador automático. La plataforma proporciona herramientas, trazabilidad y controles; la revisión y firma técnica corresponden a profesionales competentes dentro de sus atribuciones y responsabilidades.
 
-GSA podrá actuar como organización piloto y primer cliente empresarial. Su tenant, documentos, clientes, precios y conocimiento privado deberán permanecer aislados de cualquier otro cliente. El uso de datos GSA en un catálogo compartido requerirá autorización expresa, derechos de uso y un proceso de publicación/verificación separado.
+La captación de organizaciones piloto y primeros clientes se realizará de forma independiente, mediante acuerdos específicos. Cada organización conservará la titularidad y el control de sus documentos, datos, precios y conocimiento privado. Ningún contenido aportado por un cliente se incorporará a un catálogo compartido sin autorización expresa, derechos suficientes y un proceso de publicación y verificación separado.
 
 ## 2. Segmentos y propuesta de valor
 
@@ -176,8 +176,7 @@ Las tablas compartidas del catálogo global se separarán lógicamente de los da
 
 ## 5. Integraciones y límites entre productos
 
-### GSA Ofertas
-VerificaRacks Pro será el origen de datos técnicos y despieces validados cuando corresponda. GSA Ofertas mantendrá su propio flujo de oferta, precios, transporte, montaje, aprobación comercial y documento de oferta. La integración se realizará mediante API/exportación versionada y permisos explícitos; no se duplicará el circuito comercial dentro de VerificaRacks.
+Las integraciones con herramientas de terceros se realizarán mediante API o exportaciones versionadas, permisos explícitos y contratos de datos documentados. El núcleo de ingeniería no asumirá funciones comerciales específicas de un cliente ni mezclará expedientes, tarifas o datos privados de organizaciones distintas.
 
 ### Servicios externos
 - Firma: proveedores compatibles con niveles de firma requeridos en la UE.
@@ -262,7 +261,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 - Generación de memoria y anexos desde plantillas versionadas.
 - Planos planta/alzado y despiece.
 - Códigos documentales, revisión, hash y referencias.
-- Integración de salida con GSA Ofertas.
+- Interfaces de exportación documentadas para herramientas externas, sin acoplar el dominio a un producto comercial concreto.
 
 **Salida:** paquete técnico coherente con la revisión del proyecto.
 
@@ -280,7 +279,7 @@ Las fases se liberarán por criterios de aceptación, no solo por fechas.
 - Checkout y webhooks idempotentes.
 - Portal de facturación y gestión de plan.
 - Términos, privacidad, IVA y soporte.
-- Piloto GSA separado y grupo pequeño de ingenieros externos.
+- Grupo inicial de profesionales y empresas participantes, seleccionados mediante acuerdos independientes y condiciones homogéneas.
 
 **Salida:** beta privada con métricas de uso, costes y soporte.
 
