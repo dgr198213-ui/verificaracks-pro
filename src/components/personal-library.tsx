@@ -594,9 +594,13 @@ export function PersonalLibrary() {
           "Parámetro verificado técnicamente. El permiso comercial continúa siendo un control independiente.",
         );
       } else if (decision === "contradictory") {
-        setMessage("Contradicción registrada. El parámetro no puede utilizarse como evidencia verificada.");
+        setMessage(
+          "Contradicción registrada. El parámetro no puede utilizarse como evidencia verificada.",
+        );
       } else {
-        setMessage("Parámetro rechazado. El motivo queda registrado y no podrá utilizarse en cálculos.");
+        setMessage(
+          "Parámetro rechazado. El motivo queda registrado y no podrá utilizarse en cálculos.",
+        );
       }
       formElement.reset();
     } catch (cause) {
@@ -1134,7 +1138,12 @@ export function PersonalLibrary() {
                       </label>
                       <label className="field-label">
                         Decisión
-                        <select className="input-field mt-1" name="decision" defaultValue="" required>
+                        <select
+                          className="input-field mt-1"
+                          name="decision"
+                          defaultValue=""
+                          required
+                        >
                           <option value="" disabled>
                             Selecciona resultado
                           </option>
@@ -1152,7 +1161,11 @@ export function PersonalLibrary() {
                           required
                         />
                       </label>
-                      <button className="button-primary justify-self-start" type="submit" disabled={busy || !online}>
+                      <button
+                        className="button-primary justify-self-start"
+                        type="submit"
+                        disabled={busy || !online}
+                      >
                         Guardar decisión de revisión
                       </button>
                     </form>
@@ -1162,10 +1175,14 @@ export function PersonalLibrary() {
                     <div className="rounded-md border p-3 text-xs">
                       <p className="font-medium">
                         Revisión: {entry.reviewedBy} ·{" "}
-                        {entry.reviewedAt ? new Date(entry.reviewedAt).toLocaleString("es-ES") : "fecha no disponible"}
+                        {entry.reviewedAt
+                          ? new Date(entry.reviewedAt).toLocaleString("es-ES")
+                          : "fecha no disponible"}
                       </p>
                       {entry.reviewNotes ? (
-                        <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{entry.reviewNotes}</p>
+                        <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
+                          {entry.reviewNotes}
+                        </p>
                       ) : null}
                     </div>
                   ) : null}
@@ -1173,7 +1190,8 @@ export function PersonalLibrary() {
                   {entry.verificationStatus === "verified" ? (
                     <p className="flex items-start gap-2 text-xs text-muted-foreground">
                       <ClipboardCheck className="mt-0.5 size-4 shrink-0" />
-                      Validación técnica registrada. El uso comercial sigue bloqueado salvo que el alcance de derechos lo autorice expresamente.
+                      Validación técnica registrada. El uso comercial sigue bloqueado salvo que el
+                      alcance de derechos lo autorice expresamente.
                     </p>
                   ) : null}
                 </div>
