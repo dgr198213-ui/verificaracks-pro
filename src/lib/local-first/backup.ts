@@ -45,7 +45,9 @@ function canonicalize(value: unknown): string {
       .map(([key, item]) => JSON.stringify(key) + ":" + canonicalize(item));
     return "{" + entries.join(",") + "}";
   }
-  return JSON.stringify(value);
+  const encoded = JSON.stringify(value);
+  if (encoded === undefined) throw new Error("La copia contiene un valor que no se puede serializar como JSON.");
+  return encoded;
 }
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
