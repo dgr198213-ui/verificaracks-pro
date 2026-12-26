@@ -111,7 +111,7 @@ No se localizó un archivo con nombre identificable para UNE-EN 15620, EN 16681,
 
 1. Mantener el ZIP y los originales del usuario sin alteraciones.
 2. Guardar en el repositorio solo este índice y metadatos no protegidos; no subir normas, manuales ni tablas completas.
-3. No extraer, indexar, vectorizar ni enviar textos normativos a servicios de IA hasta comprobar que la licencia permite expresamente ese tratamiento.
+3. El usuario declara autorización profesional para desarrollar aplicaciones de apoyo a su actividad. Registrar por fuente el alcance concreto autorizado para consulta, extracción y tratamiento automatizado; no presumir derechos de redistribución ni acceso de terceros al contenido protegido.
 4. Separar normas de diseño, normas de especificación, normas de uso/inspección, NTP, documentos FEM y datos de fabricante.
 5. No convertir tablas de carga de fabricante en capacidades genéricas; conservar fabricante, modelo, configuración, hipótesis, revisión y procedencia.
 6. Marcar cada referencia como `pendiente de verificación` hasta consultar fuente oficial y registrar fecha, URL, edición, enmiendas, sustitución y derechos.
