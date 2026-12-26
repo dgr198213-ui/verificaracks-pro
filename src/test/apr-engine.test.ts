@@ -107,6 +107,92 @@ describe("motor APR preliminar", () => {
     expect(result.overallStatus).toBe("INCOMPLETO / NO EVALUABLE");
   });
 
+  it("reproduce un benchmark analítico independiente de viga biapoyada con UDL", () => {
+    // Referencia cerrada: w = 10 kN/m, L = 4 m.
+    // Mmax = wL²/8 = 20 kN·m; Vmax = wL/2 = 20 kN.
+    // Para la flecha: E = 200.000 MPa, I = 1.000 cm⁴ -> 16,667 mm.
+    const result = calculateApr({
+      ...emptyInput,
+      spanMm: 4000,
+      palletsPerLevel: 2,
+      palletMassKg: 80_000 / (2 * 9.81),
+      iyCm4: 1000,
+      welCm3: 100,
+      avCm2: 20,
+      fyMpa: 250,
+      eMpa: 200000,
+      gammaM0: 1,
+      deflectionDivisor: 200,
+    });
+
+    expect(result.summary.levelLoadKn).toBeCloseTo(80, 8);
+    expect(result.summary.loadPerBeamKn).toBeCloseTo(40, 8);
+    expect(result.summary.lineLoadKnPerM).toBeCloseTo(10, 8);
+    expect(result.summary.maxMomentKnm).toBeCloseTo(20, 8);
+    expect(result.summary.maxShearKn).toBeCloseTo(20, 8);
+    expect(result.summary.deflectionMm).toBeCloseTo(16.6666667, 5);
+    expect(result.summary.deflectionLimitMm).toBe(20);
+    expect(result.checks.find((check) => check.code === "APR-BEAM-BEND")?.resistance).toBeCloseTo(
+      25,
+      8,
+    );
+    expect(result.checks.find((check) => check.code === "APR-BEAM-SHEAR")?.resistance).toBeCloseTo(
+      (250 / Math.sqrt(3)) * 2,
+      8,
+    );
+  });
+
+  it("mantiene proporcionalidad lineal de esfuerzos y flecha al duplicar la carga", () => {
+    const baseline = calculateApr({
+      ...emptyInput,
+      spanMm: 4000,
+      palletsPerLevel: 2,
+      palletMassKg: 1000,
+      iyCm4: 1000,
+      eMpa: 200000,
+      deflectionDivisor: 200,
+    });
+    const doubled = calculateApr({
+      ...emptyInput,
+      spanMm: 4000,
+      palletsPerLevel: 4,
+      palletMassKg: 1000,
+      iyCm4: 1000,
+      eMpa: 200000,
+      deflectionDivisor: 200,
+    });
+
+    expect(doubled.summary.levelLoadKn).toBeCloseTo(2 * (baseline.summary.levelLoadKn ?? 0), 10);
+    expect(doubled.summary.maxMomentKnm).toBeCloseTo(2 * (baseline.summary.maxMomentKnm ?? 0), 10);
+    expect(doubled.summary.maxShearKn).toBeCloseTo(2 * (baseline.summary.maxShearKn ?? 0), 10);
+    expect(doubled.summary.deflectionMm).toBeCloseTo(2 * (baseline.summary.deflectionMm ?? 0), 10);
+  });
+
+  it("rechaza geometría y propiedades no positivas en el esquema de entrada", () => {
+    expect(aprInputSchema.safeParse({ ...emptyInput, spanMm: 0 }).success).toBe(false);
+    expect(aprInputSchema.safeParse({ ...emptyInput, spanMm: -100 }).success).toBe(false);
+    expect(aprInputSchema.safeParse({ ...emptyInput, eMpa: 0 }).success).toBe(false);
+    expect(aprInputSchema.safeParse({ ...emptyInput, fyMpa: -235 }).success).toBe(false);
+  });
+
+  it("solo evalúa la conexión cuando existe identificador, fuente y verificación", () => {
+    const result = calculateApr({
+      ...emptyInput,
+      spanMm: 4000,
+      palletsPerLevel: 2,
+      palletMassKg: 80_000 / (2 * 9.81),
+      connectionResistanceKn: 30,
+      connectionSourceId: "10000000-0000-0000-0000-0000000000d1",
+      connectionSource: "Ficha de ensayo · revisión A · página 12",
+      connectionDataVerified: true,
+    });
+
+    const connection = result.checks.find((check) => check.code === "APR-CONNECTION");
+    expect(connection?.status).toBe("cumple_preliminar");
+    expect(connection?.demand).toBeCloseTo(20, 8);
+    expect(connection?.ratio).toBeCloseTo(20 / 30, 8);
+  });
+
   it("bloquea la conexión aunque tenga resistencia si falta verificación documental", () => {
     const result = calculateApr({
       ...emptyInput,
