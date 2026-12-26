@@ -123,8 +123,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               Persistencia activa
             </div>
             <p className="mt-1.5 text-[11px] leading-5 text-sidebar-muted">
-              Los fabricantes y documentos se guardan en una nube privada; IndexedDB conserva
-              una copia local de los metadatos y archivos descargados.
+              Los fabricantes y documentos se guardan en una nube privada; IndexedDB conserva una
+              copia local de los metadatos y archivos descargados.
             </p>
           </div>
         ) : null}
