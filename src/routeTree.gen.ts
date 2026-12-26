@@ -170,6 +170,7 @@ export interface FileRouteTypes {
     | '/tablas-cargas'
     | '/trazabilidad'
     | '/unlock'
+    | '/cuenta'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -186,6 +187,7 @@ export interface FileRouteTypes {
     | '/tablas-cargas'
     | '/trazabilidad'
     | '/unlock'
+    | '/cuenta'
   id:
     | '__root__'
     | '/'
@@ -202,6 +204,7 @@ export interface FileRouteTypes {
     | '/tablas-cargas'
     | '/trazabilidad'
     | '/unlock'
+    | '/cuenta'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
