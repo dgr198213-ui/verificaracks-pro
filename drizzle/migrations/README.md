@@ -13,7 +13,7 @@ El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplica
 | `0002_document_provenance_and_conflicts.sql` | Añade procedencia documental, hash SHA-256, restricciones de estados, auditoría append-only y contradicciones.                     |
 | `0003_user_workspaces_and_memberships.sql`   | Crea organizaciones, membresías iniciales, perfiles y registros remotos privados por usuario con RLS.                              |
 | `0004_rls_policy_performance.sql`            | Optimiza la evaluación de claims JWT en políticas RLS e indexa el creador de organización.                                         |
-| `0005_authenticated_catalog_readonly.sql`    | Concede lectura autenticada solo de filas demostrativas o publicadas; bloquea la escritura del catálogo desde clientes.           |
+| `0005_authenticated_catalog_readonly.sql`    | Concede lectura autenticada solo de filas demostrativas o publicadas; bloquea la escritura del catálogo desde clientes.            |
 
 ## Procedimiento para otros entornos
 
