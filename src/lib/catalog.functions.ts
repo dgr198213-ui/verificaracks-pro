@@ -1,32 +1,18 @@
-import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 import { deleteRecord, fetchCatalogSnapshot, importRecords, saveRecord } from "./catalog.server";
-import { databaseIdSchema } from "./domain";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { JsonRecord } from "./domain";
+import type { CatalogRecord } from "./domain";
 
-export const getCatalogSnapshot = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => fetchCatalogSnapshot(context.supabase));
+export const getCatalogSnapshot = () => fetchCatalogSnapshot(supabase);
 
-const saveInput = z.object({
-  entity: z.string(),
-  id: databaseIdSchema.optional(),
-  values: z.record(z.string(), z.unknown()),
-});
+export const saveCatalogRecord = (input: {
+  entity: string;
+  id?: string;
+  values: JsonRecord;
+}) => saveRecord(input.entity, input.id, input.values);
 
-export const saveCatalogRecord = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(saveInput)
-  .handler(async ({ data }) => saveRecord(data.entity, data.id, data.values));
+export const deleteCatalogRecord = (input: { entity: string; id: string }) =>
+  deleteRecord(input.entity, input.id);
 
-export const deleteCatalogRecord = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(z.object({ entity: z.string(), id: databaseIdSchema }))
-  .handler(async ({ data }) => deleteRecord(data.entity, data.id));
-
-export const importCatalogRecords = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(
-    z.object({ entity: z.string(), rows: z.array(z.record(z.string(), z.unknown())).max(500) }),
-  )
-  .handler(async ({ data }) => importRecords(data.entity, data.rows));
+export const importCatalogRecords = (input: { entity: string; rows: CatalogRecord[] }) =>
+  importRecords(input.entity, input.rows);
