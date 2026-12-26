@@ -331,3 +331,26 @@ INSERT INTO public.components (id, manufacturer_id, system_id, source_id, compon
 INSERT INTO public.load_tables (id, manufacturer_id, system_id, document_id, source_id, capacity_unit, declared_value, scope, configuration, conditions, revision, page, source_date, verification_status, data_kind, is_demo) VALUES
 ('70000000-0000-0000-0000-0000000000d1','10000000-0000-0000-0000-0000000000d1','30000000-0000-0000-0000-0000000000d1','40000000-0000-0000-0000-0000000000d1','50000000-0000-0000-0000-0000000000d1','kg',1000,'por palé','{"span_mm":2700,"height_mm":6000,"levels":4,"pallets_per_level":2,"component":"DEMO-B2700"}'::jsonb,'{"distribution":"uniforme","installation":"interior","note":"Valor ficticio de demostración"}'::jsonb,'DEMO-0','1','2026-01-01','pendiente','demostración',true),
 ('70000000-0000-0000-0000-0000000000d2','10000000-0000-0000-0000-0000000000d2','30000000-0000-0000-0000-0000000000d2','40000000-0000-0000-0000-0000000000d2','50000000-0000-0000-0000-0000000000d2','kg',1100,'por palé','{"span_mm":2700,"height_mm":6000,"levels":4,"pallets_per_level":2,"component":"DEMO-B2700-B"}'::jsonb,'{"distribution":"uniforme","installation":"interior","note":"Valor ficticio de demostración"}'::jsonb,'DEMO-0','1','2026-01-01','pendiente','demostración',true);
+
+-- Fail closed before this migration finishes. The historical catalog policies above
+-- are retained only to preserve the original schema intent; they must never become
+-- an externally reachable state, even briefly during first-time provisioning.
+DO $$
+DECLARE
+  item record;
+BEGIN
+  FOR item IN
+    SELECT schemaname, tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+  LOOP
+    EXECUTE format('DROP POLICY %I ON %I.%I', item.policyname, item.schemaname, item.tablename);
+  END LOOP;
+END
+$$;
+
+REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM PUBLIC, anon, authenticated;
+REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.record_catalog_audit() FROM PUBLIC, anon, authenticated;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO service_role;
