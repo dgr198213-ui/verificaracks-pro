@@ -40,12 +40,12 @@ type MaterialParameterDefinition = {
 
 function getMaterialParameterDefinitions(material: StructuralMaterial): MaterialParameterDefinition[] {
   const definitions: MaterialParameterDefinition[] = [
-    { key: "material.elastic_modulus", value: material.elasticModulus!.value, unit: material.elasticModulus!.unit },
-    { key: "material.shear_modulus", value: material.shearModulus!.value, unit: material.shearModulus!.unit },
-    { key: "material.yield_strength", value: material.yieldStrength!.value, unit: material.yieldStrength!.unit },
     { key: "material.thickness_min", value: material.thicknessRange.min.value, unit: material.thicknessRange.min.unit },
     { key: "material.thickness_max", value: material.thicknessRange.max.value, unit: material.thicknessRange.max.unit },
   ];
+  if (material.elasticModulus !== null) definitions.push({ key: "material.elastic_modulus", value: material.elasticModulus.value, unit: material.elasticModulus.unit });
+  if (material.shearModulus !== null) definitions.push({ key: "material.shear_modulus", value: material.shearModulus.value, unit: material.shearModulus.unit });
+  if (material.yieldStrength !== null) definitions.push({ key: "material.yield_strength", value: material.yieldStrength.value, unit: material.yieldStrength.unit });
   if (material.poissonRatio !== null) definitions.push({ key: "material.poisson_ratio", value: material.poissonRatio, unit: "ratio" });
   if (material.density !== null) definitions.push({ key: "material.density", value: material.density.value, unit: material.density.unit });
   if (material.ultimateStrength !== null) definitions.push({ key: "material.ultimate_strength", value: material.ultimateStrength.value, unit: material.ultimateStrength.unit });
