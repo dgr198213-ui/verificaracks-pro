@@ -34,3 +34,7 @@ El registro queda en `documented_not_validated`. Se conserva el valor original, 
 - El dato no es válido para cálculo hasta completar la revisión técnica, verificar su configuración y confirmar el alcance de derechos.
 
 Siguiente paso: revisión y aprobación de parámetros, vinculación con materiales/secciones y, después, lectura asistida de documentos dentro del alcance autorizado.
+
+## 7. Control de calidad
+
+La CI comprueba el esquema, los tipos, las pruebas y la compilación. La prueba real de carga, persistencia, recarga y descarga de un archivo requiere una sesión autenticada del usuario en el navegador; todavía no se considera validada por el mero hecho de que el código compile.
