@@ -16,18 +16,18 @@ Evolucionar VerificaRacks Pro como núcleo de ingeniería técnica de GSA, reuti
 
 ## Alcance funcional objetivo
 
-| Área | Capacidades previstas | Dependencias / límites |
-|---|---|---|
-| Expedientes | Cliente, emplazamiento, sistema, alcance, responsables, estado y archivos | Requiere modelo de permisos y persistencia |
+| Área           | Capacidades previstas                                         | Dependencias / límites                                  |
+| -------------- | ------------------------------------------------------------- | ------------------------------------------------------- |
+| Expedientes    | Cliente, emplazamiento, sistema, alcance, responsables, estado y archivos | Requiere modelo de permisos y persistencia |
 | Biblioteca técnica | Fabricantes, modelos, perfiles, componentes, documentos y fuentes | Reutilizar catálogo actual; conservar procedencia |
-| Cálculo | Hipótesis, entradas, verificaciones y resultados versionados | Solo motores implementados y validados por familia |
-| Diseño | Planta, alzado, geometría y representación 3D | No confundir visualización con comprobación estructural |
-| Anclajes | Datos de soporte, fijación y comprobaciones aplicables | Método y documentación del fabricante necesarios |
-| Mediciones | Despiece, cantidades, unidades y reglas de medición | Separar cantidades calculadas de cantidades verificadas |
-| Presupuestos | Material, transporte, montaje y partidas manuales | No sobrescribir ni sustituir GSA Ofertas |
-| Documentación | Memoria, planos, fichas, informes y exportaciones | Plantillas controladas y referencias cruzadas |
-| Inspecciones | Daños, deformaciones, fotografías y acciones | Reutilizar el flujo de inspección cuando exista |
-| Calidad ISO | Revisiones, aprobaciones, registro de cambios y auditoría | Aprobación por persona competente |
+| Cálculo        | Hipótesis, entradas, verificaciones y resultados versionados   | Solo motores implementados y validados por familia |
+| Diseño         | Planta, alzado, geometría y representación 3D                  | No confundir visualización con comprobación estructural |
+| Anclajes       | Datos de soporte, fijación y comprobaciones aplicables         | Método y documentación del fabricante necesarios |
+| Mediciones     | Despiece, cantidades, unidades y reglas de medición            | Separar cantidades calculadas de cantidades verificadas |
+| Presupuestos   | Material, transporte, montaje y partidas manuales              | No sobrescribir ni sustituir GSA Ofertas |
+| Documentación  | Memoria, planos, fichas, informes y exportaciones               | Plantillas controladas y referencias cruzadas |
+| Inspecciones   | Daños, deformaciones, fotografías y acciones                   | Reutilizar el flujo de inspección cuando exista |
+| Calidad ISO    | Revisiones, aprobaciones, registro de cambios y auditoría       | Aprobación por persona competente |
 
 ## Flujo de expediente propuesto
 
@@ -45,6 +45,7 @@ Evolucionar VerificaRacks Pro como núcleo de ingeniería técnica de GSA, reuti
 ## Normativa y alcance
 
 La plataforma deberá contemplar, cuando corresponda y previa revisión de las ediciones vigentes y su aplicabilidad:
+
 - UNE-EN 15512: diseño estructural de sistemas de almacenamiento de acero ajustables.
 - UNE-EN 15620: tolerancias, deformaciones y holguras.
 - UNE-EN 15629: especificación de equipos de almacenamiento.
@@ -64,30 +65,35 @@ No se deben codificar coeficientes, fórmulas, límites ni criterios normativos 
 ## Fases de implementación
 
 ### Fase 0 — línea base y seguridad
+
 - Revisar CI, compilación, lint, tipos y pruebas.
 - Resolver las incidencias de seguridad y confirmar el modelo de acceso.
 - Revisar las migraciones existentes antes de aplicarlas a cualquier entorno.
 - Identificar las funciones y pantallas ya implementadas para evitar duplicidades.
 
 ### Fase 1 — expediente técnico y control documental
+
 - Modelo de expediente y relaciones con catálogo, cálculos y documentos.
 - Código documental, revisión, autor, fecha y estado.
 - Registro de originales, derivados y evidencias.
 - Historial de cambios y permisos.
 
 ### Fase 2 — memoria técnica reproducible
+
 - Plantillas controladas.
 - Resumen de entradas, hipótesis, fuentes, resultados y límites.
 - Referencias cruzadas a cálculo y documentos fuente.
 - Exportación PDF/Excel cuando proceda.
 
 ### Fase 3 — mediciones y diseño
+
 - Despiece desde configuraciones existentes.
 - Planta/alzado y visualización geométrica.
 - Unidades, reglas de medición y trazabilidad de cantidades.
 - Integración no destructiva con GSA Ofertas.
 
 ### Fase 4 — expansión de motores
+
 - Validar un método por familia antes de habilitar cálculo.
 - Pruebas unitarias, casos de referencia y revisión técnica.
 - Mantener las familias no cubiertas en modo documental.
