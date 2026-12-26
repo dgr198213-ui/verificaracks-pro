@@ -14,7 +14,10 @@ const manufacturerId = "10000000-0000-0000-0000-0000000000c1";
 const materialEvidenceId = "10000000-0000-0000-0000-0000000000c2";
 const sectionEvidenceId = "10000000-0000-0000-0000-0000000000c3";
 
-const evidence = (id: string, rightsScope: ManufacturerParameterEvidence["rightsScope"] = "personal_professional_use"): ManufacturerParameterEvidence => ({
+const evidence = (
+  id: string,
+  rightsScope: ManufacturerParameterEvidence["rightsScope"] = "personal_professional_use",
+): ManufacturerParameterEvidence => ({
   id,
   manufacturerId,
   manufacturerName: "Fabricante de ensayo",
