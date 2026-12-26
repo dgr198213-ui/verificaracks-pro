@@ -129,7 +129,7 @@ Los identificadores normativos se gestionan en el registro regulatorio del proye
 
 No fijar globalmente coeficientes parciales, límites de flecha/desplome, imperfecciones, rigideces ni amplificaciones dinámicas a partir de este documento. Deben derivarse de fuente primaria autorizada, situación de proyecto, jurisdicción, especificación de fabricante o criterio aprobado, y quedar trazados.
 
-## 7. Puertas de habilitación
+## 7. Discrepancias documentales que bloquean la codificación\n\nEl documento técnico aportado cita EN 15512:2020+A1:2022, mientras que el registro normativo del repositorio identifica UNE-EN 15512:2021+A1:2024 como edición consultada en AENOR. No se debe elegir una edición por inferencia: hay que confirmar catálogo oficial, adopción nacional, modificaciones, licencia y edición aplicable al proyecto. Hasta resolver la discrepancia, ninguna fórmula, límite o coeficiente atribuido a EN 15512 se considera requisito implementable.\n\nEl documento fuente también enumera valores concretos de flecha, desplome, factores parciales, aceleración, tolerancias y cargas. Se conservan como propuestas de especificación pendientes de verificación, no como requisitos normativos confirmados.\n\n## 8. Puertas de habilitación
 
 Un motor solo puede avanzar de prototipo a uso controlado cuando dispone de:
 
