@@ -21,6 +21,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 ### 2.1 APR — paletización convencional
 
 **Documentación identificada**
+
 - UNE-EN 15512:2021+A1:2024, identificada en el ZIP normativo.
 - UNE-EN 15629:2009 y UNE-EN 15635:2010, identificadas en el ZIP normativo.
 - Catálogos o documentación de paletización convencional de ATOX y Record en la biblioteca fase 2B.
@@ -31,6 +32,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 **Cobertura:** amplia para identificación de componentes, configuraciones de fabricante, uso y seguridad; parcial para propiedades resistentes y cálculo estructural reproducible.
 
 **Brechas para el motor**
+
 - Identificación inequívoca de fabricante, familia, perfil, espesor, acero, perforación, conector, base y configuración.
 - Curvas o rigideces de uniones y bastidores respaldadas por ensayos representativos.
 - Propiedades eficaces de perfiles perforados y condiciones de aplicación.
@@ -42,6 +44,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 ### 2.2 Compactación — Drive-In / Drive-Through / Shuttle / bases móviles
 
 **Documentación identificada**
+
 - Catálogos de paletización compacta ATOX y Record en la biblioteca fase 2B.
 - Manuales técnicos COMPACTA CARGA PESADA y COMPACTA SP80-115 en el ZIP normativo.
 - El catálogo Record 2026 y el catálogo general Kimer aparecen en los paquetes revisados.
@@ -50,6 +53,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 **Cobertura:** parcial para sistemas compactos convencionales; insuficiente para tratar como una única mecánica Drive-In, Shuttle y bases móviles motorizadas.
 
 **Brechas para el motor**
+
 - Separar Drive-In, Drive-Through, Shuttle y móvil motorizado como subtipos con modelos y acciones propios.
 - Geometría y tolerancias de carriles, ménsulas, topes, guías y apoyos.
 - Acciones de inserción/extracción, aceleración, frenado, impactos y excentricidades.
@@ -61,6 +65,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 ### 2.3 Cantilever
 
 **Documentación identificada**
+
 - Catálogo de productos Cantilever de Record en la biblioteca fase 2B.
 - Manual de montaje y operación SSI Schäfer MA55 para cantilever KRM/KRS en la biblioteca fase 2B.
 - Manual Técnico CANTILEVER y anexo de tablas de carga Cantilever ligero en el ZIP normativo.
@@ -68,6 +73,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 **Cobertura:** buena identificación documental de la familia y de productos; cobertura de cálculo pendiente de verificar documento por documento.
 
 **Brechas para el motor**
+
 - Secciones de columna y brazo con geometría, espesor, acero y propiedades trazables.
 - Rigidez y resistencia de la conexión brazo-columna, placas base y anclajes.
 - Torsión, alabeo, excentricidad de carga y estabilidad lateral-torsional.
@@ -79,6 +85,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 ### 2.4 Dinámica — Pallet Live / Push-Back / gravedad
 
 **Documentación identificada**
+
 - Manual Técnico III DINÁMICAS (Selectaflo, Flowtrack, Push Back) en el ZIP normativo.
 - Catálogos generales Record y Kimer en los paquetes revisados.
 - El compendio menciona sistemas de acumulación dinámica, pero no aporta por sí solo un conjunto completo de parámetros de diseño y validación.
@@ -86,6 +93,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 **Cobertura:** parcial y principalmente descriptiva. El manual identificado requiere extracción y revisión de contenido antes de asignar capacidades concretas.
 
 **Brechas para el motor**
+
 - Diferenciar rodillos, carriles de ruedas, carros Push-Back y variantes de Shuttle.
 - Masas, velocidades, pendientes, fricción, resistencia a la rodadura y acumulación.
 - Curvas de frenado, topes, amortiguación, recorridos y escenarios de impacto.
@@ -97,6 +105,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 ### 2.5 Picking / Longspan / shelving
 
 **Documentación identificada**
+
 - Catálogo de carga manual de Record en la biblioteca fase 2B.
 - Sistema de estantería SSI Schäfer R7000, con instrucciones de montaje, en la biblioteca fase 2B.
 - Catálogo general Kimer y catálogo Record 2026.
@@ -105,6 +114,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 **Cobertura:** parcial para estantería ligera, media carga y componentes de almacenamiento manual. No se debe mezclar automáticamente shelving de baja altura con bastidores elevados.
 
 **Brechas para el motor**
+
 - Límites de aplicación por altura, luz, carga y configuración.
 - Bandejas, paneles, diafragmas, uniones y arriostramiento.
 - Perfiles perforados y modos de inestabilidad local/distorsional.
@@ -116,6 +126,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 ### 2.6 Entreplantas / multinivel
 
 **Documentación identificada**
+
 - Catálogo de entreplanta de Record en la biblioteca fase 2B.
 - Catálogos generales Record y Kimer.
 - El compendio menciona pasillos elevados y soluciones multinivel, sin aportar un expediente estructural completo.
@@ -123,6 +134,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 **Cobertura:** documental parcial. No se ha identificado todavía una memoria de cálculo completa que cubra el sistema de entreplanta de extremo a extremo.
 
 **Brechas para el motor**
+
 - Vigas principales/secundarias, pilares, uniones, placas base y anclajes.
 - Forjado, tablero o chapa colaborante y sus condiciones de apoyo.
 - Sobrecargas uniformes, cargas puntuales, cargas de ruedas y combinaciones.
@@ -135,6 +147,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 ### 2.7 Automatizadas / AS-RS / high-bay / miniload
 
 **Documentación identificada**
+
 - El compendio y los catálogos generales mencionan transelevadores, almacenes autoportantes, Miniload, Shuttle automático y otros automatismos.
 - No se ha identificado en los dos paquetes revisados un manual de cálculo estructural AS/RS completo ni una memoria de interacción estructura-máquina.
 - El inventario del ZIP normativo no localizó por nombre UNE-EN 16681 ni FEM 9.831; esa ausencia se limita a ese ZIP.
@@ -142,6 +155,7 @@ Estados usados: **documentación identificada**, **cobertura parcial**, **brecha
 **Cobertura:** brecha importante. La mención comercial de una tecnología no constituye evidencia de cálculo.
 
 **Brechas para el motor**
+
 - Acciones y combinaciones específicas de equipos móviles, ruedas, guiado, aceleración y frenado.
 - Tolerancias geométricas y funcionales coordinadas entre estructura, máquina, carriles y solera.
 - Viento, nieve, sismo y acciones de montaje cuando resulten aplicables.

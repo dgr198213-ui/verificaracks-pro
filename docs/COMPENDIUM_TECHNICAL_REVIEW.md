@@ -105,6 +105,7 @@ Antes de implementar cualquier afirmación del compendio, crear un registro con:
 **Decisión:** conservar el compendio como índice de temas y fuente secundaria de hipótesis. No utilizarlo como autoridad para declarar conformidad ni para habilitar cálculos.
 
 Acciones:
+
 1. Contrastar las afirmaciones de APR con la edición autorizada de UNE-EN 15512 y sus referencias de cálculo.
 2. Contrastar los criterios de uso/inspección con las ediciones autorizadas de UNE-EN 15635, UNE 58013, UNE 58014 y UNE 58018, según su ámbito.
 3. Contrastar tolerancias y holguras con UNE-EN 15620:2022, no con referencias antiguas sin comprobar sustitución.
