@@ -27,27 +27,6 @@ jobs:
           bun-version: latest
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Temporary format diagnostics
-        run: |
-          bunx prettier --write src/routes/cuenta.tsx src/routes/__root.tsx src/routes/unlock.tsx src/components/app-shell.tsx src/integrations/supabase/types.ts docs/LOCAL_FIRST_DATA_AND_BACKUP.md
-          printf 'FILE_START:src/routes/cuenta.tsx\n'
-          base64 -w0 src/routes/cuenta.tsx
-          printf '\nFILE_END:src/routes/cuenta.tsx\n'
-          printf 'FILE_START:src/routes/__root.tsx\n'
-          base64 -w0 src/routes/__root.tsx
-          printf '\nFILE_END:src/routes/__root.tsx\n'
-          printf 'FILE_START:src/routes/unlock.tsx\n'
-          base64 -w0 src/routes/unlock.tsx
-          printf '\nFILE_END:src/routes/unlock.tsx\n'
-          printf 'FILE_START:src/components/app-shell.tsx\n'
-          base64 -w0 src/components/app-shell.tsx
-          printf '\nFILE_END:src/components/app-shell.tsx\n'
-          printf 'FILE_START:src/integrations/supabase/types.ts\n'
-          base64 -w0 src/integrations/supabase/types.ts
-          printf '\nFILE_END:src/integrations/supabase/types.ts\n'
-          printf 'FILE_START:docs/LOCAL_FIRST_DATA_AND_BACKUP.md\n'
-          base64 -w0 docs/LOCAL_FIRST_DATA_AND_BACKUP.md
-          printf '\nFILE_END:docs/LOCAL_FIRST_DATA_AND_BACKUP.md\n'
       - name: Check formatting
         run: bun run format:check
       - name: Type check
