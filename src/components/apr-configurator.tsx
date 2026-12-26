@@ -1,6 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -260,10 +259,9 @@ export function AprConfigurator({ onCalculated }: { onCalculated: (id: string) =
   const [span, setSpan] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
-  const execute = useServerFn(executeAprCalculation);
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (input: AprInputs) => execute({ data: input }),
+    mutationFn: (input: AprInputs) => executeAprCalculation(input),
     onSuccess: async ({ id, organizationId, createdAt, payload }) => {
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
       queryClient.invalidateQueries({ queryKey: ["calculation", id] });
