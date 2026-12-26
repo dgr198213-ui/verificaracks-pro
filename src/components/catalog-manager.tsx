@@ -495,8 +495,8 @@ export function CatalogManager({
                 {config.description}
               </p>
               <p className="mt-2 text-xs text-muted-foreground">
-                Catálogo compartido en modo lectura. La publicación y edición requieren permisos
-                de administración.
+                Catálogo compartido en modo lectura. La publicación y edición requieren permisos de
+                administración.
               </p>
             </div>
             <button
