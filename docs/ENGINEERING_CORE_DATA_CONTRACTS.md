@@ -37,7 +37,7 @@ Cada parámetro se almacena como dato trazable, no como una capacidad universal.
 - Alcance de derechos y notas sobre el uso autorizado.
 - Responsable y fecha de revisión.
 
-Un dato numérico requiere unidad explícita. El estado `verified` exige revisión, página, hash, responsable y fecha, además de derechos conocidos. La validación del esquema acredita integridad del registro, no la verdad física del dato ni la aplicabilidad al proyecto.
+Un dato numérico requiere unidad explícita. El estado `verified` exige revisión, página, hash, responsable y fecha. La verificación técnica y los derechos de explotación son dimensiones independientes: un parámetro puede estar técnicamente verificado para uso profesional personal y, aun así, quedar bloqueado para cálculos comerciales SaaS o redistribución.
 
 ## 3. Estados y bloqueos
 
@@ -59,7 +59,7 @@ No existe transición automática de documentado a verificado. No se extraen cap
 - No se ha conectado la biblioteca personal ni el bucket privado a este contrato.
 - El hash identifica el fichero exacto; no sustituye la referencia a página, revisión o configuración.
 - La autorización profesional declarada no modifica automáticamente los derechos de cada fuente.
-- El núcleo no calcula esfuerzos, resistencias ni estabilidad.
+- El núcleo no calcula esfuerzos, resistencias ni estabilidad. `canUseAsVerifiedEvidence` comprueba trazabilidad técnica; `canUseInCommercialCalculation` exige autorización comercial SaaS expresa; `canRedistributeSourceContent` exige permiso de redistribución específico.
 
 Siguiente incremento: definir contratos de materiales, secciones y acciones con las mismas reglas de unidades y procedencia, y después diseñar la integración de evidencia con la biblioteca documental.
 
