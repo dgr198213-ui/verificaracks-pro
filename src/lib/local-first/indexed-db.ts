@@ -54,7 +54,8 @@ function openUserDatabase(userId: string): Promise<IDBDatabase> {
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error("No se pudo abrir IndexedDB."));
-    request.onblocked = () => reject(new Error("Cierra otras pestañas para actualizar la base local."));
+    request.onblocked = () =>
+      reject(new Error("Cierra otras pestañas para actualizar la base local."));
   });
 }
 
@@ -64,26 +65,42 @@ function runTransaction<T>(
   mode: IDBTransactionMode,
   action: (transaction: IDBTransaction) => IDBRequest<T>,
 ): Promise<T> {
-  return openUserDatabase(userId).then((database) =>
-    new Promise<T>((resolve, reject) => {
-      const transaction = database.transaction(stores, mode);
-      const request = action(transaction);
-      let result: T | undefined;
-      request.onsuccess = () => { result = request.result; };
-      request.onerror = () => reject(request.error ?? new Error("Operación IndexedDB fallida."));
-      transaction.oncomplete = () => { database.close(); resolve(result as T); };
-      transaction.onerror = () => { database.close(); reject(transaction.error ?? new Error("Transacción IndexedDB fallida.")); };
-      transaction.onabort = () => { database.close(); reject(transaction.error ?? new Error("Transacción IndexedDB cancelada.")); };
-    }),
+  return openUserDatabase(userId).then(
+    (database) =>
+      new Promise<T>((resolve, reject) => {
+        const transaction = database.transaction(stores, mode);
+        const request = action(transaction);
+        let result: T | undefined;
+        request.onsuccess = () => {
+          result = request.result;
+        };
+        request.onerror = () => reject(request.error ?? new Error("Operación IndexedDB fallida."));
+        transaction.oncomplete = () => {
+          database.close();
+          resolve(result as T);
+        };
+        transaction.onerror = () => {
+          database.close();
+          reject(transaction.error ?? new Error("Transacción IndexedDB fallida."));
+        };
+        transaction.onabort = () => {
+          database.close();
+          reject(transaction.error ?? new Error("Transacción IndexedDB cancelada."));
+        };
+      }),
   );
 }
 
-export async function listLocalRecords(userId: string, organizationId?: string): Promise<LocalWorkspaceRecord[]> {
+export async function listLocalRecords(
+  userId: string,
+  organizationId?: string,
+): Promise<LocalWorkspaceRecord[]> {
   const records = await runTransaction(userId, [RECORDS_STORE], "readonly", (tx) =>
     tx.objectStore(RECORDS_STORE).getAll(),
   );
-  return records.filter((record) =>
-    record.userId === userId && (!organizationId || record.organizationId === organizationId),
+  return records.filter(
+    (record) =>
+      record.userId === userId && (!organizationId || record.organizationId === organizationId),
   );
 }
 
@@ -114,7 +131,8 @@ export async function listPendingSync(userId: string): Promise<LocalSyncOperatio
   const operations = await runTransaction(userId, [SYNC_STORE], "readonly", (tx) =>
     tx.objectStore(SYNC_STORE).getAll(),
   );
-  return operations.filter((item) => item.userId === userId)
+  return operations
+    .filter((item) => item.userId === userId)
     .sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
 }
 
@@ -130,7 +148,11 @@ export async function deleteLocalUserDatabase(userId: string): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.deleteDatabase(DB_PREFIX + userId);
     request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error ?? new Error("No se pudo eliminar la base local."));
-    request.onblocked = () => reject(new Error("Cierra otras pestañas de VerificaRacks antes de borrar los datos locales."));
+    request.onerror = () =>
+      reject(request.error ?? new Error("No se pudo eliminar la base local."));
+    request.onblocked = () =>
+      reject(
+        new Error("Cierra otras pestañas de VerificaRacks antes de borrar los datos locales."),
+      );
   });
 }
