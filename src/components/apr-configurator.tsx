@@ -1,6 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -39,6 +38,8 @@ import {
   validateAprForm,
 } from "../lib/apr-form";
 import { downloadJson, formatDate, formatNumber } from "../lib/export";
+import { supabase } from "../integrations/supabase/client";
+import { saveLocalRecord } from "../lib/local-first/indexed-db";
 import { DemoBadge, EmptyState, Notice, PageHeader, StatusBadge } from "./ui-kit";
 
 interface TextFieldProps {
@@ -258,13 +259,35 @@ export function AprConfigurator({ onCalculated }: { onCalculated: (id: string) =
   const [span, setSpan] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
-  const execute = useServerFn(executeAprCalculation);
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (input: AprInputs) => execute({ data: input }),
-    onSuccess: ({ id }) => {
+    mutationFn: (input: AprInputs) => executeAprCalculation(input),
+    onSuccess: async ({ id, organizationId, createdAt, payload }) => {
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
       queryClient.invalidateQueries({ queryKey: ["calculation", id] });
+      try {
+        const { data } = await supabase.auth.getSession();
+        const userId = data.session?.user.id;
+        if (!userId) {
+          throw new Error("No se pudo identificar la cuenta para guardar la copia local.");
+        }
+        await saveLocalRecord({
+          id,
+          userId,
+          organizationId,
+          recordType: "apr_calculation",
+          payload,
+          createdAt,
+          updatedAt: createdAt,
+          syncStatus: "synced",
+        });
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? `El cálculo se guardó en la nube, pero falló la copia local: ${cause.message}`
+            : "El cálculo se guardó en la nube, pero falló la copia local.",
+        );
+      }
       onCalculated(id);
     },
     onError: (cause) =>

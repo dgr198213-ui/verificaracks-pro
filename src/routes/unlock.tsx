@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { getSiteAccess, unlockSite } from "../lib/gate.functions";
@@ -67,7 +67,6 @@ function UnlockPage() {
           Introduce la contraseña de oficina para consultar el catálogo, los cálculos y la
           trazabilidad.
         </p>
-
         {access.configured ? (
           <form className="mt-6" onSubmit={submit}>
             <label className="field-label" htmlFor="site-password">
@@ -103,6 +102,13 @@ function UnlockPage() {
             </p>
           </div>
         )}
+        <p className="mt-5 text-center text-xs text-muted-foreground">
+          ¿Tienes cuenta personal?{" "}
+          <Link to="/cuenta" className="font-medium text-primary underline underline-offset-4">
+            Accede a tu espacio de trabajo
+          </Link>
+          .
+        </p>
         <p className="mt-6 text-[11px] leading-5 text-muted-foreground">
           La sesión desbloqueada se conserva durante siete días en este navegador. Esta contraseña
           compartida no identifica a cada persona usuaria.

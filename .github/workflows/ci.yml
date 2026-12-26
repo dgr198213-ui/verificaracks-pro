@@ -2,9 +2,9 @@ name: VerificaRacks CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
-    branches: [main]
+    branches: [main, feat/saas-multi-tenant-security-foundation]
 
 permissions:
   contents: read
@@ -13,8 +13,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_URL: https://example.supabase.co
-      SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      SUPABASE_URL: https://kphiinecbdqsonchlowj.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_Aann2RcafVQK3_8Iqzb8oQ_ImZFUV_K
+      VITE_SUPABASE_URL: https://kphiinecbdqsonchlowj.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Aann2RcafVQK3_8Iqzb8oQ_ImZFUV_K
       SUPABASE_SERVICE_ROLE_KEY: sb_secret_ci_placeholder
       SESSION_SECRET: ci-session-secret-placeholder-change-before-use
       SITE_PASSWORD: ci-only-placeholder
@@ -38,3 +40,13 @@ jobs:
       - name: Production build
         if: always()
         run: bun run build
+      - name: Verify GitHub Pages static output
+        if: always()
+        run: |
+          set -euo pipefail
+          test -s .output/public/_shell.html
+          cp .output/public/_shell.html .output/public/index.html
+          cp .output/public/_shell.html .output/public/404.html
+          touch .output/public/.nojekyll
+          grep -q '/verificaracks-pro/' .output/public/index.html
+          test -s .output/public/404.html

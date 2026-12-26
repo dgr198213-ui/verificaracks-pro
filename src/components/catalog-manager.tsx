@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import {
   Download,
   FileJson,
@@ -35,6 +34,8 @@ import {
 } from "../lib/catalog.functions";
 import { downloadCsv, downloadJson, formatDate, formatNumber, parseCsv } from "../lib/export";
 import { DemoBadge, EmptyState, Notice, StatusBadge } from "./ui-kit";
+
+const catalogReadOnly = true;
 
 interface CatalogManagerProps {
   entity: CatalogEntity;
@@ -88,11 +89,10 @@ function CatalogForm({
   const config = ENTITY_CONFIG[entity];
   const [values, setValues] = useState(() => initialValues(config.fields, record));
   const [error, setError] = useState("");
-  const save = useServerFn(saveCatalogRecord);
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (input: { entity: string; id?: string; values: Record<string, unknown> }) =>
-      save({ data: input }),
+      saveCatalogRecord(input),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
       onSaved(
@@ -280,10 +280,9 @@ function ImportDialog({
   const [rows, setRows] = useState<CatalogRecord[]>([]);
   const [fileName, setFileName] = useState("");
   const [parseError, setParseError] = useState("");
-  const importFn = useServerFn(importCatalogRecords);
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: () => importFn({ data: { entity, rows } }),
+    mutationFn: () => importCatalogRecords({ entity, rows }),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
       if (result.errors.length === 0)
@@ -397,9 +396,8 @@ export function CatalogManager({
   const [message, setMessage] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const queryClient = useQueryClient();
-  const deleteFn = useServerFn(deleteCatalogRecord);
   const deletion = useMutation({
-    mutationFn: (id: string) => deleteFn({ data: { entity, id } }),
+    mutationFn: (id: string) => deleteCatalogRecord({ entity, id }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["catalog"] });
       setMessage("Registro eliminado. La acción queda registrada en la auditoría.");
@@ -492,9 +490,15 @@ export function CatalogManager({
               <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">
                 {config.description}
               </p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Catálogo compartido en modo lectura. La publicación y edición requieren permisos de
+                administración.
+              </p>
             </div>
             <button
               className="button-primary"
+              disabled={catalogReadOnly}
+              title="La publicación del catálogo está reservada a administración."
               onClick={() => {
                 setMessage("");
                 setEditing("new");
@@ -588,7 +592,12 @@ export function CatalogManager({
           <strong className="text-foreground">{filtered.length}</strong> de {rows.length} registros
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button className="button-ghost min-h-8 px-2 text-xs" onClick={() => setImporting(true)}>
+          <button
+            className="button-ghost min-h-8 px-2 text-xs"
+            disabled={catalogReadOnly}
+            title="Importación reservada a administración."
+            onClick={() => setImporting(true)}
+          >
             <Upload className="size-3.5" />
             Importar
           </button>
@@ -632,7 +641,11 @@ export function CatalogManager({
           }
           action={
             !hasFilters ? (
-              <button className="button-secondary" onClick={() => setEditing("new")}>
+              <button
+                className="button-secondary"
+                disabled={catalogReadOnly}
+                onClick={() => setEditing("new")}
+              >
                 <Plus className="size-4" />
                 Añadir {config.singular}
               </button>
@@ -685,6 +698,8 @@ export function CatalogManager({
                       <div className="flex justify-end gap-1">
                         <button
                           className="icon-button"
+                          disabled={catalogReadOnly}
+                          title="Edición reservada a administración."
                           onClick={() => {
                             setMessage("");
                             setEditing(row);
@@ -695,7 +710,7 @@ export function CatalogManager({
                         </button>
                         <button
                           className="icon-button hover:text-destructive"
-                          disabled={deletion.isPending}
+                          disabled={catalogReadOnly || deletion.isPending}
                           onClick={() => {
                             setDeleteError("");
                             if (

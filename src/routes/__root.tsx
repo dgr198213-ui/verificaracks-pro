@@ -10,12 +10,12 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "../components/app-shell";
-import { getSiteAccess } from "../lib/gate.functions";
+import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -69,9 +69,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: async ({ location }) => {
-    if (location.pathname === "/unlock") return;
-    const access = await getSiteAccess();
-    if (!access.configured || !access.unlocked) throw redirect({ to: "/unlock" });
+    if (location.pathname === "/unlock") throw redirect({ to: "/cuenta" });
   },
   head: () => ({
     meta: [
@@ -126,10 +124,46 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const router = useRouter();
+  const [authReady, setAuthReady] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      setAuthenticated(Boolean(session));
+      setAuthReady(true);
+    });
+    void supabase.auth.getSession().then(({ data: sessionData, error }) => {
+      if (!active) return;
+      if (error) console.error("No se pudo comprobar la sesión de Supabase:", error);
+      setAuthenticated(Boolean(sessionData.session));
+      setAuthReady(true);
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (pathname !== "/cuenta" && authReady && !authenticated) {
+      void router.navigate({ to: "/cuenta" });
+    }
+  }, [pathname, authReady, authenticated, router]);
+
+  const accountRoute = pathname === "/cuenta";
+  const waitingForSession = !accountRoute && (!authReady || !authenticated);
+
   return (
     <QueryClientProvider client={queryClient}>
-      {pathname === "/unlock" ? (
+      {accountRoute ? (
         <Outlet />
+      ) : waitingForSession ? (
+        <div className="flex min-h-screen items-center justify-center px-6 text-sm text-muted-foreground">
+          Comprobando tu sesión segura…
+        </div>
       ) : (
         <AppShell>
           <Outlet />

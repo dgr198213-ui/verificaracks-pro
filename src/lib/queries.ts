@@ -12,6 +12,6 @@ export const catalogQueryOptions = () =>
 export const calculationQueryOptions = (id: string) =>
   queryOptions({
     queryKey: ["calculation", id],
-    queryFn: () => getCalculationRun({ data: { id } }),
+    queryFn: () => getCalculationRun(id),
     staleTime: 60_000,
   });

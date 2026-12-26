@@ -82,7 +82,7 @@ Las pruebas deben ejecutarse contra un Supabase local o un proyecto de staging e
 
 ## 8. Secuencia de implementación
 
-1. Confirmar el proyecto Supabase correcto y disponer de un entorno local/staging independiente.
+1. Mantener el proyecto Supabase propio identificado; preparar un entorno local/staging antes de aplicar DDL.
 2. Añadir pruebas de autorización y contratos del modelo.
 3. Implementar tablas de organización/membresía y helpers de autorización.
 4. Añadir propiedad a expedientes y cálculos con backfill explícito, si existen datos.
@@ -104,8 +104,8 @@ Las pruebas deben ejecutarse contra un Supabase local o un proyecto de staging e
 
 ## 10. Bloqueos actuales
 
-- No se ha identificado ni conectado el proyecto Supabase que realmente pertenece a VerificaRacks Pro.
-- No hay entorno Supabase local/staging disponible en esta sesión.
+- El proyecto Supabase propio de VerificaRacks Pro ya está creado y vacío (`kphiinecbdqsonchlowj`, región `eu-west-1`). La consulta de migraciones remotas devuelve cero migraciones.
+- No hay todavía un entorno local/staging independiente. El proyecto recién creado no se ha usado como entorno de pruebas ni se le han aplicado migraciones.
 - La política comercial de aportaciones privadas al catálogo (frente a biblioteca global curada) debe quedar definida antes de implementar edición multiempresa de fabricantes, componentes y documentos.
 
 Hasta resolver estos bloqueos, se puede desarrollar y probar la capa de dominio y las pruebas con dobles, pero no afirmar que el aislamiento RLS está verificado ni aplicar cambios de base de datos.

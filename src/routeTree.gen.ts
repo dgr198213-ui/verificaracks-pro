@@ -23,6 +23,7 @@ import { Route as SistemasRouteImport } from './routes/sistemas'
 import { Route as TablasCargasRouteImport } from './routes/tablas-cargas'
 import { Route as TrazabilidadRouteImport } from './routes/trazabilidad'
 import { Route as UnlockRouteImport } from './routes/unlock'
+import { Route as CuentaRouteImport } from './routes/cuenta'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +95,11 @@ const UnlockRoute = UnlockRouteImport.update({
   path: '/unlock',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CuentaRoute = CuentaRouteImport.update({
+  id: '/cuenta',
+  path: '/cuenta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/tablas-cargas': typeof TablasCargasRoute
   '/trazabilidad': typeof TrazabilidadRoute
   '/unlock': typeof UnlockRoute
+  '/cuenta': typeof CuentaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/tablas-cargas': typeof TablasCargasRoute
   '/trazabilidad': typeof TrazabilidadRoute
   '/unlock': typeof UnlockRoute
+  '/cuenta': typeof CuentaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/tablas-cargas': typeof TablasCargasRoute
   '/trazabilidad': typeof TrazabilidadRoute
   '/unlock': typeof UnlockRoute
+  '/cuenta': typeof CuentaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/tablas-cargas'
     | '/trazabilidad'
     | '/unlock'
+    | '/cuenta'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/tablas-cargas'
     | '/trazabilidad'
     | '/unlock'
+    | '/cuenta'
   id:
     | '__root__'
     | '/'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/tablas-cargas'
     | '/trazabilidad'
     | '/unlock'
+    | '/cuenta'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   TablasCargasRoute: typeof TablasCargasRoute
   TrazabilidadRoute: typeof TrazabilidadRoute
   UnlockRoute: typeof UnlockRoute
+  CuentaRoute: typeof CuentaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnlockRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cuenta': {
+      id: '/cuenta'
+      path: '/cuenta'
+      fullPath: '/cuenta'
+      preLoaderRoute: typeof CuentaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -330,6 +350,7 @@ const rootRouteChildren: RootRouteChildren = {
   TablasCargasRoute: TablasCargasRoute,
   TrazabilidadRoute: TrazabilidadRoute,
   UnlockRoute: UnlockRoute,
+  CuentaRoute: CuentaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

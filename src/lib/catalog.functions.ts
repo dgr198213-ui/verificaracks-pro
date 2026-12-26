@@ -1,39 +1,15 @@
-import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 import { deleteRecord, fetchCatalogSnapshot, importRecords, saveRecord } from "./catalog.server";
-import { databaseIdSchema } from "./domain";
-import { requireUnlocked } from "./gate.server";
+import type { JsonRecord } from "./domain";
+import type { CatalogRecord } from "./domain";
 
-export const getCatalogSnapshot = createServerFn({ method: "GET" }).handler(async () => {
-  await requireUnlocked();
-  return fetchCatalogSnapshot();
-});
+export const getCatalogSnapshot = () => fetchCatalogSnapshot(supabase);
 
-const saveInput = z.object({
-  entity: z.string(),
-  id: databaseIdSchema.optional(),
-  values: z.record(z.string(), z.unknown()),
-});
+export const saveCatalogRecord = (input: { entity: string; id?: string; values: JsonRecord }) =>
+  saveRecord(input.entity, input.id, input.values);
 
-export const saveCatalogRecord = createServerFn({ method: "POST" })
-  .inputValidator(saveInput)
-  .handler(async ({ data }) => {
-    await requireUnlocked();
-    return saveRecord(data.entity, data.id, data.values);
-  });
+export const deleteCatalogRecord = (input: { entity: string; id: string }) =>
+  deleteRecord(input.entity, input.id);
 
-export const deleteCatalogRecord = createServerFn({ method: "POST" })
-  .inputValidator(z.object({ entity: z.string(), id: databaseIdSchema }))
-  .handler(async ({ data }) => {
-    await requireUnlocked();
-    return deleteRecord(data.entity, data.id);
-  });
-
-export const importCatalogRecords = createServerFn({ method: "POST" })
-  .inputValidator(
-    z.object({ entity: z.string(), rows: z.array(z.record(z.string(), z.unknown())).max(500) }),
-  )
-  .handler(async ({ data }) => {
-    await requireUnlocked();
-    return importRecords(data.entity, data.rows);
-  });
+export const importCatalogRecords = (input: { entity: string; rows: CatalogRecord[] }) =>
+  importRecords(input.entity, input.rows);
