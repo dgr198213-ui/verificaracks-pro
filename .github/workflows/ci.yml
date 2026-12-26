@@ -32,8 +32,8 @@ jobs:
       - name: Temporary Prettier formatting diagnostic
         if: always()
         run: |
-          bunx prettier --write src/components/catalog-manager.tsx
-          git diff -- src/components/catalog-manager.tsx
+          bunx prettier --write src/components/catalog-manager.tsx drizzle/migrations/README.md
+          git diff -- src/components/catalog-manager.tsx drizzle/migrations/README.md
       - name: Type check
         run: bun run typecheck
       - name: Unit tests
