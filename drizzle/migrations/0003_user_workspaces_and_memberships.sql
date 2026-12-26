@@ -79,7 +79,7 @@ CREATE POLICY organizations_update_admin ON public.organizations
   ));
 
 CREATE POLICY organization_members_select_self ON public.organization_members
-  FOR SELECT TO authenticated USING (user_id = (select auth.uid()));
+  FOR SELECT TO authenticated USING (coalesce((select auth.jwt() ->> 'is_anonymous')::boolean, false) = false AND user_id = (select auth.uid()));
 CREATE POLICY organization_members_insert_initial_owner ON public.organization_members
   FOR INSERT TO authenticated WITH CHECK (
     user_id = (select auth.uid()) AND role = 'owner' AND status = 'active'
