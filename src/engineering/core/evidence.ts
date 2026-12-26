@@ -107,9 +107,7 @@ export function canUseAsVerifiedEvidence(evidence: ManufacturerParameterEvidence
   );
 }
 
-export function canUseInCommercialCalculation(
-  evidence: ManufacturerParameterEvidence,
-): boolean {
+export function canUseInCommercialCalculation(evidence: ManufacturerParameterEvidence): boolean {
   return (
     canUseAsVerifiedEvidence(evidence) &&
     (evidence.rightsScope === "commercial_saas_use_authorized" ||
@@ -117,8 +115,6 @@ export function canUseInCommercialCalculation(
   );
 }
 
-export function canRedistributeSourceContent(
-  evidence: ManufacturerParameterEvidence,
-): boolean {
+export function canRedistributeSourceContent(evidence: ManufacturerParameterEvidence): boolean {
   return evidence.rightsScope === "redistribution_permitted";
 }
