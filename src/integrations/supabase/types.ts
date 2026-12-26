@@ -837,7 +837,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      create_organization: {
+        Args: { p_name: string };
+        Returns: { id: string; name: string }[];
+      };
     };
     Enums: {
       [_ in never]: never;
