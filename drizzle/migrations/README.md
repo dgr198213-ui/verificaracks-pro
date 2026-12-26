@@ -9,6 +9,7 @@ remoto y documentar el impacto antes de ejecutar cualquiera.
 | `0001_lock_down_public_data_access.sql`      | Elimina esas políticas y deja el acceso solo a `service_role`.                                                                         |
 | `0002_document_provenance_and_conflicts.sql` | Hash SHA-256 y estado documental, restricciones de estados, tablas de cálculo y auditoría de solo adición, y tabla de contradicciones. |
 | `0003_user_workspaces_and_memberships.sql`   | Organizaciones, membresías iniciales, perfiles y almacenamiento remoto privado por usuario con RLS.                                    |
+| `0004_rls_policy_performance.sql`            | Optimiza evaluación de claims en políticas RLS e indexa la clave de creador de organización.                                             |
 
 ## Cómo aplicarlas
 
@@ -20,7 +21,7 @@ remoto y documentar el impacto antes de ejecutar cualquiera.
    SELECT tablename FROM pg_tables WHERE schemaname = 'public';
    ```
 
-4. Aplicar `0003` solo después de comprobar el resultado de `0000`-`0002`. La migración 0003 concede a `authenticated` únicamente permisos sobre sus tablas nuevas y añade políticas RLS por propietario y membresía. En esta primera versión, solo el creador puede consultar los metadatos de su organización; las invitaciones y la consulta de organizaciones compartidas quedan desactivadas hasta implementar y probar helpers de autorización sin recursión RLS.
+4. Aplicar `0003` solo después de comprobar el resultado de `0000`-`0002`. La migración 0003 concede a `authenticated` únicamente permisos sobre sus tablas nuevas y añade políticas RLS por propietario y membresía. En esta primera versión, solo el creador puede consultar los metadatos de su organización; las invitaciones y la consulta de organizaciones compartidas quedan desactivadas hasta implementar y probar helpers de autorización sin recursión RLS. La migración `0004` ajusta las políticas para evitar reevaluaciones por fila de los claims JWT.
 5. Después de aplicar, comprobar los privilegios y políticas de cada tabla:
 
    ```sql
