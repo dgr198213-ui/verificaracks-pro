@@ -5,11 +5,8 @@ import type { CatalogRecord } from "./domain";
 
 export const getCatalogSnapshot = () => fetchCatalogSnapshot(supabase);
 
-export const saveCatalogRecord = (input: {
-  entity: string;
-  id?: string;
-  values: JsonRecord;
-}) => saveRecord(input.entity, input.id, input.values);
+export const saveCatalogRecord = (input: { entity: string; id?: string; values: JsonRecord }) =>
+  saveRecord(input.entity, input.id, input.values);
 
 export const deleteCatalogRecord = (input: { entity: string; id: string }) =>
   deleteRecord(input.entity, input.id);
