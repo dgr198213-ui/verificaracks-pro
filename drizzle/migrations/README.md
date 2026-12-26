@@ -1,46 +1,40 @@
 # Migraciones de VerificaRacks
 
-Ninguna de estas migraciones está aplicada en la base de datos remota. `AGENTS.md` exige revisar el estado
-remoto y documentar el impacto antes de ejecutar cualquiera.
+## Estado del proyecto remoto
 
-| Migración                                    | Qué hace                                                                                                                               |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `0000_create_verificaracks_core.sql`         | Crea las tablas y los datos iniciales. **Crea políticas de acceso abiertas a `anon`.**                                                 |
-| `0001_lock_down_public_data_access.sql`      | Elimina esas políticas y deja el acceso solo a `service_role`.                                                                         |
-| `0002_document_provenance_and_conflicts.sql` | Hash SHA-256 y estado documental, restricciones de estados, tablas de cálculo y auditoría de solo adición, y tabla de contradicciones. |
-| `0003_user_workspaces_and_memberships.sql`   | Organizaciones, membresías iniciales, perfiles y almacenamiento remoto privado por usuario con RLS.                                    |
+El proyecto `verificaracks-pro-production` (`kphiinecbdqsonchlowj`) tiene aplicadas y registradas las migraciones `0000` a `0004`. La base se creó vacía y no contiene cuentas ni expedientes reales. Las pruebas de aislamiento A/B se ejecutaron en transacciones con `ROLLBACK`.
 
-## Cómo aplicarlas
+## Historial de migraciones
 
-1. Hacerlo primero en un proyecto de Supabase de **staging**, nunca directamente en producción.
-2. Aplicar `0000`, `0001`, `0002` y `0003` **en este orden**. Entre `0000` y `0001` el proyecto
-   queda con acceso anónimo abierto; no debe haber datos reales ni haberse expuesto la URL en ese intervalo.
-3. Antes de aplicar, comprobar que el remoto está vacío:
+| Archivo                                      | Función                                                                                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `0000_create_verificaracks_core.sql`         | Crea las tablas de catálogo, cálculo y auditoría, con datos iniciales de demostración. Cierra el acceso público antes de terminar. |
+| `0001_lock_down_public_data_access.sql`      | Repite el cierre de privilegios y elimina las políticas históricas del catálogo.                                                   |
+| `0002_document_provenance_and_conflicts.sql` | Añade procedencia documental, hash SHA-256, restricciones de estados, auditoría append-only y contradicciones.                     |
+| `0003_user_workspaces_and_memberships.sql`   | Crea organizaciones, membresías iniciales, perfiles y registros remotos privados por usuario con RLS.                              |
+| `0004_rls_policy_performance.sql`            | Optimiza la evaluación de claims JWT en políticas RLS e indexa el creador de organización.                                         |
 
-   ```sql
-   SELECT tablename FROM pg_tables WHERE schemaname = 'public';
-   ```
+## Procedimiento para otros entornos
 
-4. Aplicar `0003` solo después de comprobar el resultado de `0000`-`0002`. La migración 0003 concede a `authenticated` únicamente permisos sobre sus tablas nuevas y añade políticas RLS por propietario y membresía.
-5. Después de aplicar, comprobar los privilegios y políticas de cada tabla:
-
-   ```sql
-   SELECT tablename,
-          has_table_privilege('anon', format('public.%I', tablename), 'SELECT')          AS anon_select,
-          has_table_privilege('anon', format('public.%I', tablename), 'INSERT')          AS anon_insert,
-          has_table_privilege('authenticated', format('public.%I', tablename), 'SELECT') AS auth_select
-   FROM pg_tables
-   WHERE schemaname = 'public';
-   -- Todas las columnas deben salir en false.
-
-   SELECT tablename, policyname FROM pg_policies WHERE schemaname = 'public';
-   -- Debe devolver 0 filas.
-   ```
-
+1. Crear un proyecto de staging separado. No reutilizar el proyecto Supabase ajeno identificado en la auditoría.
+2. Aplicar `0000`, `0001`, `0002`, `0003` y `0004`, en ese orden.
+3. La migración `0000` elimina sus políticas históricas y revoca el acceso de `anon` y `authenticated` antes de terminar; `0001` repite el cierre como defensa en profundidad.
+4. Tras aplicar, comprobar privilegios, RLS y políticas. No basta con comprobar que las tablas existen.
+5. Ejecutar pruebas negativas con dos usuarios y dos organizaciones antes de conectar la aplicación.
 6. Hacer una copia de seguridad antes de cualquier cambio posterior.
+
+## Verificación aplicada en el proyecto nuevo
+
+- RLS está habilitado en las 16 tablas del esquema `public`.
+- `anon` no tiene privilegios de tabla en `public`.
+- `authenticated` solo tiene privilegios en las cuatro tablas nuevas: `organizations`, `organization_members`, `user_profiles` y `workspace_records`.
+- Las 12 tablas heredadas del catálogo, cálculos y auditoría quedan sin políticas y sin privilegios para clientes. En ellas, RLS deniega el acceso por defecto; no es una apertura accidental.
+- Las políticas de workspace exigen identidad autenticada, propietario y membresía activa.
+- En esta primera versión, solo el creador puede consultar los metadatos de su organización. Las invitaciones y la consulta de organizaciones compartidas quedan desactivadas hasta implementar y probar autorización sin recursión RLS.
+- Las pruebas A/B verificaron que el usuario B no puede leer, insertar, actualizar ni borrar registros del usuario A. Las pruebas terminaron con `ROLLBACK`, sin datos de prueba persistentes.
+- El Security Advisor no muestra hallazgos críticos. Los avisos informativos de RLS sin política corresponden a las 12 tablas heredadas deliberadamente cerradas.
 
 ## Ojo con 0002
 
-- `calculation_runs`, `calculation_checks` y `audit_log` pasan a ser de solo adición: ninguna fila se puede
-  modificar ni borrar, ni siquiera con `service_role`. Si algún día hace falta corregir un dato, se añade una fila nueva.
+- `calculation_runs`, `calculation_checks` y `audit_log` pasan a ser append-only: ninguna fila se puede modificar ni borrar, ni siquiera con `service_role`. Si hace falta corregir un dato, se añade un registro nuevo.
 - Un documento solo puede estar `verificado` si tiene hash SHA-256.
