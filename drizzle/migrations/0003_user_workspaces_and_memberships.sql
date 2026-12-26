@@ -49,7 +49,9 @@ ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.workspace_records ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.organizations, public.organization_members, public.user_profiles, public.workspace_records FROM PUBLIC, anon;
-GRANT SELECT, INSERT, UPDATE ON public.organizations TO authenticated;
+GRANT SELECT, INSERT ON public.organizations TO authenticated;
+REVOKE UPDATE ON public.organizations FROM authenticated;
+GRANT UPDATE (name, updated_at) ON public.organizations TO authenticated;
 GRANT SELECT, INSERT ON public.organization_members TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.user_profiles TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.workspace_records TO authenticated;
