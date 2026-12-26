@@ -69,7 +69,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: async ({ location }) => {
-    if (location.pathname === "/unlock") return;
+    if (location.pathname === "/unlock" || location.pathname === "/cuenta") return;
     const access = await getSiteAccess();
     if (!access.configured || !access.unlocked) throw redirect({ to: "/unlock" });
   },
@@ -128,7 +128,7 @@ function RootComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
     <QueryClientProvider client={queryClient}>
-      {pathname === "/unlock" ? (
+      {pathname === "/unlock" || pathname === "/cuenta" ? (
         <Outlet />
       ) : (
         <AppShell>

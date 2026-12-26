@@ -18,6 +18,7 @@ import {
   Search,
   ShieldCheck,
   TableProperties,
+  UserRound,
   X,
 } from "lucide-react";
 
@@ -34,6 +35,7 @@ const navigation = [
   { path: "/cargas-previstas", label: "Peso previsto", icon: ClipboardList },
   { path: "/contradicciones", label: "Contradicciones", icon: GitCompareArrows },
   { path: "/alcance", label: "Alcance normativo", icon: ListChecks },
+  { path: "/cuenta", label: "Cuenta y espacio local", icon: UserRound },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -123,7 +125,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               Persistencia activa
             </div>
             <p className="mt-1.5 text-[11px] leading-5 text-sidebar-muted">
-              Lovable Cloud guarda catálogo, revisiones, cálculos y auditoría.
+              IndexedDB conserva tu espacio local por usuario. La sincronización en nube se
+              habilitará con controles de organización.
             </p>
           </div>
         ) : null}
