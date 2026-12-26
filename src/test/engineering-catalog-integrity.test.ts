@@ -22,9 +22,9 @@ const materialEvidenceKeys = [
   "material.thickness_max",
 ];
 const materialEvidenceIds = materialEvidenceKeys.map(
-  (_, index) => `10000000-0000-0000-0000-${String(index + 10).padStart(12, "0")}`,
+  (_, index) =>
+    `10000000-0000-0000-0000-${String(index + 10).padStart(12, "0")}`,
 );
-const materialEvidenceId = materialEvidenceIds[2];
 const sectionEvidenceId = "10000000-0000-0000-0000-0000000000c3";
 
 const evidence = (
