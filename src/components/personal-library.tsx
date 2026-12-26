@@ -252,7 +252,7 @@ export function PersonalLibrary() {
         sha256: await sha256(file),
         createdAt: now,
         verificationStatus: "pendiente_revision",
-      } as Omit<TechnicalDocument, "id">;
+      };
       const { error: insertError } = await supabase.from("workspace_records").insert({
         id,
         organization_id: organization.id,
