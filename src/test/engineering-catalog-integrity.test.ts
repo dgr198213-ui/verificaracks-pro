@@ -155,7 +155,13 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
     const elasticId = materialEvidenceIds[0]!;
     evidenceById.set(
       elasticId,
-      evidence(elasticId, "personal_professional_use", "material.elastic_modulus", 200, "GPa"),
+      evidence(
+        elasticId,
+        "personal_professional_use",
+        "material.elastic_modulus",
+        200,
+        "GPa",
+      ),
     );
     expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
       expect.arrayContaining([expect.objectContaining({ code: "value_mismatch" })]),
@@ -168,7 +174,13 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
     const elasticId = materialEvidenceIds[0]!;
     evidenceById.set(
       elasticId,
-      evidence(elasticId, "personal_professional_use", "material.elastic_modulus", 210000, "MPa"),
+      evidence(
+        elasticId,
+        "personal_professional_use",
+        "material.elastic_modulus",
+        210000,
+        "MPa",
+      ),
     );
     expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(true);
   });
@@ -178,7 +190,13 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
     const elasticId = materialEvidenceIds[0]!;
     evidenceById.set(
       elasticId,
-      evidence(elasticId, "personal_professional_use", "material.elastic_modulus", 210, "kN"),
+      evidence(
+        elasticId,
+        "personal_professional_use",
+        "material.elastic_modulus",
+        210,
+        "kN",
+      ),
     );
     expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
       expect.arrayContaining([expect.objectContaining({ code: "unit_mismatch" })]),
