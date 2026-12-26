@@ -78,3 +78,5 @@ El documento y los módulos de este incremento se han normalizado con Prettier; 
 | `unknown`                        | La trazabilidad técnica puede revisarse, pero el alcance de uso queda pendiente | Bloqueada                                        | Bloqueada                                                    |
 
 La clasificación es un control de producto y no una interpretación legal automática. El responsable debe conservar la evidencia del permiso y describir su alcance exacto en `rightsNotes`.
+
+El estado `verified` nunca concede por sí mismo derechos comerciales, de publicación ni de redistribución.
