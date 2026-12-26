@@ -44,8 +44,7 @@ export const ENGINEERING_UNITS = {
 } as const;
 
 export type EngineeringUnitId = keyof typeof ENGINEERING_UNITS;
-export type EngineeringDimension =
-  (typeof ENGINEERING_UNITS)[EngineeringUnitId]["dimension"];
+export type EngineeringDimension = (typeof ENGINEERING_UNITS)[EngineeringUnitId]["dimension"];
 
 export const ENGINEERING_UNIT_IDS = Object.keys(ENGINEERING_UNITS) as [
   EngineeringUnitId,
@@ -82,11 +81,7 @@ export function fromSi(valueInSi: number, unit: EngineeringUnitId): number {
   return converted;
 }
 
-export function convertUnit(
-  value: number,
-  from: EngineeringUnitId,
-  to: EngineeringUnitId,
-): number {
+export function convertUnit(value: number, from: EngineeringUnitId, to: EngineeringUnitId): number {
   if (unitDimension(from) !== unitDimension(to)) {
     throw new UnitConversionError(
       `No se puede convertir ${from} (${unitDimension(from)}) a ${to} (${unitDimension(to)}).`,

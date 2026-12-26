@@ -49,7 +49,10 @@ export const manufacturerParameterEvidenceSchema = z
     sourceDocumentTitle: z.string().trim().min(1),
     sourceRevision: z.string().trim().min(1).nullable(),
     sourcePage: z.string().trim().min(1).nullable(),
-    sourceSha256: z.string().regex(/^[a-f0-9]{64}$/i).nullable(),
+    sourceSha256: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/i)
+      .nullable(),
     sourceUrl: z.string().url().nullable(),
     sourceDate: z.string().date().nullable(),
     retrievedAt: z.string().datetime({ offset: true }),
@@ -99,13 +102,9 @@ export const manufacturerParameterEvidenceSchema = z
     }
   });
 
-export type ManufacturerParameterEvidence = z.infer<
-  typeof manufacturerParameterEvidenceSchema
->;
+export type ManufacturerParameterEvidence = z.infer<typeof manufacturerParameterEvidenceSchema>;
 
-export function canUseAsVerifiedEvidence(
-  evidence: ManufacturerParameterEvidence,
-): boolean {
+export function canUseAsVerifiedEvidence(evidence: ManufacturerParameterEvidence): boolean {
   return (
     evidence.verificationStatus === "verified" &&
     evidence.sourceRevision !== null &&

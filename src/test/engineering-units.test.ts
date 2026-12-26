@@ -41,10 +41,7 @@ describe("núcleo de unidades de ingeniería", () => {
   });
 
   it("suma magnitudes compatibles y devuelve la unidad del primer término", () => {
-    const total = addQuantities(
-      createQuantity(1.5, "kN"),
-      createQuantity(500, "N"),
-    );
+    const total = addQuantities(createQuantity(1.5, "kN"), createQuantity(500, "N"));
     expect(total).toEqual({ value: 2, unit: "kN" });
   });
 
