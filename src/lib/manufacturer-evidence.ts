@@ -2,14 +2,8 @@ import {
   manufacturerParameterEvidenceSchema,
   type ManufacturerParameterEvidence,
 } from "../engineering/core/evidence";
-import {
-  ENGINEERING_UNITS,
-  type EngineeringUnitId,
-} from "../engineering/core/units";
-import type {
-  EVIDENCE_ORIGINS,
-  EVIDENCE_RIGHTS_SCOPES,
-} from "../engineering/core/evidence";
+import { ENGINEERING_UNITS, type EngineeringUnitId } from "../engineering/core/units";
+import type { EVIDENCE_ORIGINS, EVIDENCE_RIGHTS_SCOPES } from "../engineering/core/evidence";
 
 export interface ManufacturerDocumentSource {
   id: string;
@@ -58,9 +52,7 @@ export function buildManufacturerParameterEvidence(
     }
     configuration = parsed as Record<string, unknown>;
   } catch (cause) {
-    throw new Error(
-      cause instanceof Error ? cause.message : "La configuración JSON no es válida.",
-    );
+    throw new Error(cause instanceof Error ? cause.message : "La configuración JSON no es válida.");
   }
 
   const originalValue = draft.unit

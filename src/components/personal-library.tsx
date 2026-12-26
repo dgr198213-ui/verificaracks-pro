@@ -416,10 +416,7 @@ export function PersonalLibrary() {
     }
   }
 
-  async function addParameterEvidence(
-    event: FormEvent<HTMLFormElement>,
-    item: TechnicalDocument,
-  ) {
+  async function addParameterEvidence(event: FormEvent<HTMLFormElement>, item: TechnicalDocument) {
     event.preventDefault();
     if (!userId || !organization || !online) return;
     const formElement = event.currentTarget;
@@ -452,12 +449,16 @@ export function PersonalLibrary() {
           parameterKey: String(form.get("parameterKey") ?? "").trim(),
           parameterValue: String(form.get("parameterValue") ?? "").trim(),
           unit: unitValue ? (unitValue as EngineeringUnitId) : null,
-          origin: String(form.get("origin") ?? "manufacturer_declaration") as (typeof EVIDENCE_ORIGINS)[number],
+          origin: String(
+            form.get("origin") ?? "manufacturer_declaration",
+          ) as (typeof EVIDENCE_ORIGINS)[number],
           sourcePage: String(form.get("sourcePage") ?? "").trim(),
           applicationConditions: String(form.get("applicationConditions") ?? "").trim(),
           configurationJson: String(form.get("configurationJson") ?? "{}"),
           limitationsText: String(form.get("limitationsText") ?? ""),
-          rightsScope: String(form.get("rightsScope") ?? "unknown") as (typeof EVIDENCE_RIGHTS_SCOPES)[number],
+          rightsScope: String(
+            form.get("rightsScope") ?? "unknown",
+          ) as (typeof EVIDENCE_RIGHTS_SCOPES)[number],
           rightsNotes: String(form.get("rightsNotes") ?? "").trim(),
         },
         crypto.randomUUID(),
@@ -563,7 +564,8 @@ export function PersonalLibrary() {
         </div>
         <span className="text-xs text-muted-foreground">
           {organization?.name ?? "Espacio no disponible"} · {manufacturers.length} fabricantes ·{" "}
-          {documents.length} documentos · {parameterEvidence.length} parámetros · {parameterEvidence.length} parámetros
+          {documents.length} documentos · {parameterEvidence.length} parámetros ·{" "}
+          {parameterEvidence.length} parámetros
         </span>
       </div>
       {error ? (
@@ -801,7 +803,10 @@ export function PersonalLibrary() {
                     >
                       <Plus className="size-4" /> Registrar parámetro
                     </button>
-                    <button className="button-secondary" onClick={() => void downloadDocument(item)}>
+                    <button
+                      className="button-secondary"
+                      onClick={() => void downloadDocument(item)}
+                    >
                       <Download className="size-4" /> Descargar
                     </button>
                   </div>
@@ -815,7 +820,12 @@ export function PersonalLibrary() {
                       </p>
                       <label className="field-label">
                         Familia de sistema
-                        <input className="input-field mt-1" name="systemFamilyCode" placeholder="APR" required />
+                        <input
+                          className="input-field mt-1"
+                          name="systemFamilyCode"
+                          placeholder="APR"
+                          required
+                        />
                       </label>
                       <label className="field-label">
                         Modelo o serie
@@ -851,13 +861,23 @@ export function PersonalLibrary() {
                       </label>
                       <label className="field-label">
                         Página o tabla
-                        <input className="input-field mt-1" name="sourcePage" placeholder="14 / Tabla 3" />
+                        <input
+                          className="input-field mt-1"
+                          name="sourcePage"
+                          placeholder="14 / Tabla 3"
+                        />
                       </label>
                       <label className="field-label">
                         Origen del dato
-                        <select className="input-field mt-1" name="origin" defaultValue="manufacturer_declaration">
+                        <select
+                          className="input-field mt-1"
+                          name="origin"
+                          defaultValue="manufacturer_declaration"
+                        >
                           {EVIDENCE_ORIGINS.map((origin) => (
-                            <option key={origin} value={origin}>{origin}</option>
+                            <option key={origin} value={origin}>
+                              {origin}
+                            </option>
                           ))}
                         </select>
                       </label>
@@ -885,9 +905,15 @@ export function PersonalLibrary() {
                       </label>
                       <label className="field-label">
                         Alcance de derechos
-                        <select className="input-field mt-1" name="rightsScope" defaultValue="unknown">
+                        <select
+                          className="input-field mt-1"
+                          name="rightsScope"
+                          defaultValue="unknown"
+                        >
                           {EVIDENCE_RIGHTS_SCOPES.map((scope) => (
-                            <option key={scope} value={scope}>{scope}</option>
+                            <option key={scope} value={scope}>
+                              {scope}
+                            </option>
                           ))}
                         </select>
                       </label>
