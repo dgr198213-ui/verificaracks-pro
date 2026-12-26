@@ -48,7 +48,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const current =
-    navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ?? navigation[0]!;
+    navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ??
+    navigation[0]!;
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
