@@ -666,6 +666,17 @@ export function PersonalLibrary() {
           </button>
         }
       />
+      <section className="panel mb-5 p-4">
+        <h2 className="text-sm font-semibold">Orden recomendado para alimentar la biblioteca</h2>
+        <ol className="mt-2 grid gap-2 text-xs leading-5 text-muted-foreground md:grid-cols-3">
+          <li><strong className="text-foreground">1. Fabricante.</strong> Regístralo una sola vez con su web y país.</li>
+          <li><strong className="text-foreground">2. Documento.</strong> Adjunta el archivo original y vincúlalo al fabricante.</li>
+          <li><strong className="text-foreground">3. Parámetros.</strong> Extrae cada dato indicando modelo, componente, unidad, página y condiciones; después inicia su revisión.</li>
+        </ol>
+        <p className="mt-3 rounded-md bg-muted/50 p-3 text-xs leading-5 text-muted-foreground">
+          Importante: «Subir y vincular documento» conserva el Excel como un único archivo documental. No importa automáticamente sus filas ni crea fabricantes o parámetros. La importación estructurada de libros Excel todavía debe incorporarse.
+        </p>
+      </section>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3 text-sm">
         <div className="flex items-center gap-2">
           {online ? (
@@ -681,8 +692,7 @@ export function PersonalLibrary() {
         </div>
         <span className="text-xs text-muted-foreground">
           {organization?.name ?? "Espacio no disponible"} · {manufacturers.length} fabricantes ·{" "}
-          {documents.length} documentos · {parameterEvidence.length} parámetros ·{" "}
-          {parameterEvidence.length} parámetros
+          {documents.length} documentos · {parameterEvidence.length} parámetros
         </span>
       </div>
       {error ? (
