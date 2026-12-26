@@ -74,6 +74,45 @@ export function Dashboard() {
         />
       </div>
 
+      <section className="panel mt-6 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="eyebrow mb-1">Guía de inicio</p>
+            <h2 className="text-base font-semibold">Cómo empezar a trabajar</h2>
+            <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
+              No necesitas completar todos los apartados. Sigue este orden y utiliza las herramientas avanzadas solo cuando las necesites.
+            </p>
+          </div>
+          <Link to="/biblioteca" search={{ q: "", status: "", manufacturer: "", family: "" }} className="button-primary">
+            Abrir biblioteca técnica
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          <div className="rounded-md border p-4">
+            <span className="font-mono text-xs text-muted-foreground">01 · REGISTRAR</span>
+            <h3 className="mt-2 text-sm font-semibold">Fabricante y documentación</h3>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              Registra el fabricante y adjunta sus manuales, catálogos, tablas y fichas originales.
+            </p>
+          </div>
+          <div className="rounded-md border p-4">
+            <span className="font-mono text-xs text-muted-foreground">02 · DOCUMENTAR</span>
+            <h3 className="mt-2 text-sm font-semibold">Extraer datos y evidencias</h3>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              Identifica modelo, componente, parámetro, unidad, revisión y página de origen. La aplicación no extrae automáticamente los datos del documento.
+            </p>
+          </div>
+          <div className="rounded-md border p-4">
+            <span className="font-mono text-xs text-muted-foreground">03 · REVISAR Y UTILIZAR</span>
+            <h3 className="mt-2 text-sm font-semibold">Validación y cálculo</h3>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              Revisa cada evidencia antes de utilizarla. Los cálculos disponibles son preliminares y pueden quedar como no evaluables.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
         <section className="panel overflow-hidden">
           <div className="flex items-center justify-between border-b px-5 py-4">
@@ -131,9 +170,9 @@ export function Dashboard() {
         </section>
 
         <section className="panel p-5">
-          <h2 className="text-base font-semibold">Flujo de trabajo</h2>
+          <h2 className="text-base font-semibold">Accesos de consulta</h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            De la fuente primaria a una comprobación reproducible.
+            Accesos directos para consultar información ya registrada.
           </p>
           <div className="mt-5 space-y-2">
             <Link
