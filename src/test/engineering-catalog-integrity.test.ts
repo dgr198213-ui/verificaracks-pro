@@ -89,7 +89,7 @@ const material: StructuralMaterial = {
 const materialEvidenceMap = (
   rightsScope: ManufacturerParameterEvidence["rightsScope"] = "personal_professional_use",
 ) =>
-  new Map(
+  new Map<string, ManufacturerParameterEvidence>(
     materialEvidenceIds.map((id, index) => [
       id,
       evidence(id, rightsScope, materialEvidenceKeys[index]),
@@ -132,6 +132,17 @@ describe("integridad del catálogo técnico y sus evidencias", () => {
   it("permite el uso profesional con evidencia verificada y alcance explícito", () => {
     const evidenceById = materialEvidenceMap();
     expect(canUseMaterialWithEvidence(material, evidenceById, "professional")).toBe(true);
+  });
+
+
+  it("rechaza evidencia verificada de un parámetro ajeno al material", () => {
+    const unrelatedId = materialEvidenceIds[0];
+    const evidenceById = materialEvidenceMap();
+    evidenceById.set(unrelatedId, evidence(unrelatedId, "personal_professional_use", "beam.inertia_y"));
+    expect(inspectMaterialEvidence(material, evidenceById)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ code: "parameter_mismatch" })]),
+    );
+    expect(canUseMaterialWithEvidence(material, evidenceById)).toBe(false);
   });
 
   it("bloquea el uso profesional si los derechos son desconocidos", () => {
