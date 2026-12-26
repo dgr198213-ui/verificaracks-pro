@@ -27,14 +27,6 @@ jobs:
           bun-version: latest
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Temporary format diagnostics
-        run: |
-          bunx prettier --write docs/MULTITENANT_SECURITY_DESIGN.md drizzle/migrations/README.md src/lib/local-first/backup.test.ts src/lib/local-first/backup.ts src/lib/local-first/indexed-db.ts
-          for file in docs/MULTITENANT_SECURITY_DESIGN.md drizzle/migrations/README.md src/lib/local-first/backup.test.ts src/lib/local-first/backup.ts src/lib/local-first/indexed-db.ts; do
-            printf 'FILE_START:%s\n' "$file"
-            base64 -w0 "$file"
-            printf '\nFILE_END:%s\n' "$file"
-          done
       - name: Check formatting
         run: bun run format:check
       - name: Type check
