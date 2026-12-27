@@ -153,12 +153,8 @@ export function previewSheet(sheet: XlsxSheet, sampleSize = 8) {
   );
   const header = headerIndex >= 0 ? nonEmptyRows[headerIndex] : undefined;
   const headers =
-    header?.row.map(
-      (cell, index) => String(cell ?? "").trim() || `Columna ${index + 1}`,
-    ) ?? [];
-  const dataRows = header
-    ? nonEmptyRows.slice(headerIndex + 1).map(({ row }) => row)
-    : [];
+    header?.row.map((cell, index) => String(cell ?? "").trim() || `Columna ${index + 1}`) ?? [];
+  const dataRows = header ? nonEmptyRows.slice(headerIndex + 1).map(({ row }) => row) : [];
   return {
     headers,
     rows: dataRows.slice(0, sampleSize).map((row) => headers.map((_, index) => row[index] ?? null)),
