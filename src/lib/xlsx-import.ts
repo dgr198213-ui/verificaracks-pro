@@ -61,7 +61,8 @@ async function readZipEntry(
     throw new Error(`Método de compresión no admitido en ${entry.name}.`);
   if (typeof DecompressionStream === "undefined") {
     throw new Error(
-      "Este navegador no permite descomprimir XLSX. Actualiza el navegador o utiliza la importación CSV.",
+      "Este navegador no permite descomprimir XLSX. " +
+        "Actualiza el navegador o utiliza la importación CSV.",
     );
   }
   const stream = new Blob([compressed])
