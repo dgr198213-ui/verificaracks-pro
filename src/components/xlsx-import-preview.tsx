@@ -67,7 +67,9 @@ export function XlsxImportPreview() {
 
       <div className="space-y-4 p-4">
         {!workbook ? (
-          <label className="flex cursor-pointer flex-col items-center gap-2 rounded-md border border-dashed p-6 text-center hover:bg-muted/30">
+          <label
+            className="flex cursor-pointer flex-col items-center gap-2 rounded-md border border-dashed p-6 text-center hover:bg-muted/30"
+          >
             {busy ? (
               <LoaderCircle className="size-6 animate-spin text-muted-foreground" />
             ) : (
@@ -121,7 +123,9 @@ export function XlsxImportPreview() {
             </div>
             {sheet && preview ? (
               <div className="overflow-hidden rounded-md border">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/30 p-3">
+                <div
+                  className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/30 p-3"
+                >
                   <div>
                     <p className="text-sm font-medium">{sheet.name}</p>
                     <p className="text-xs text-muted-foreground">
@@ -173,7 +177,9 @@ export function XlsxImportPreview() {
                 )}
               </div>
             ) : null}
-            <div className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-5">
+            <div
+              className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-5"
+            >
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
               <p>
                 La lectura y la vista previa están disponibles. La creación de
