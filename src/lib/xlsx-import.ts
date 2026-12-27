@@ -145,21 +145,24 @@ export async function readXlsxFile(file: File): Promise<XlsxWorkbook> {
 }
 
 export function previewSheet(sheet: XlsxSheet, sampleSize = 8) {
-  const nonEmptyRows = sheet.rows.filter((row) => row.some((cell) => cell !== null && cell !== ""));
+  const nonEmptyRows = sheet.rows
+    .map((row, index) => ({ row, index }))
+    .filter(({ row }) => row.some((cell) => cell !== null && cell !== ""));
   const headerIndex = nonEmptyRows.findIndex(
-    (row) => row.filter((cell) => cell !== null && cell !== "").length >= 2,
+    ({ row }) => row.filter((cell) => cell !== null && cell !== "").length >= 2,
   );
+  const header = headerIndex >= 0 ? nonEmptyRows[headerIndex] : undefined;
   const headers =
-    headerIndex >= 0
-      ? (nonEmptyRows[headerIndex] ?? []).map(
-          (cell, index) => String(cell ?? "").trim() || `Columna ${index + 1}`,
-        )
-      : [];
-  const dataRows = headerIndex >= 0 ? nonEmptyRows.slice(headerIndex + 1) : [];
+    header?.row.map(
+      (cell, index) => String(cell ?? "").trim() || `Columna ${index + 1}`,
+    ) ?? [];
+  const dataRows = header
+    ? nonEmptyRows.slice(headerIndex + 1).map(({ row }) => row)
+    : [];
   return {
     headers,
     rows: dataRows.slice(0, sampleSize).map((row) => headers.map((_, index) => row[index] ?? null)),
     totalRows: dataRows.length,
-    headerRow: headerIndex + 1,
+    headerRow: header ? header.index + 1 : 0,
   };
 }
