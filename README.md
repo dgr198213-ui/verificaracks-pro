@@ -26,20 +26,20 @@ La aplicación es una herramienta de apoyo. No sustituye el criterio, la comprob
 
 Estado conocido del repositorio a **27 de diciembre de 2026**.
 
-| Módulo | Estado actual | Alcance real |
-|---|---|---|
-| Aplicación web | Implementado | Interfaz React/TypeScript publicada mediante GitHub Pages. |
-| Cuenta y espacios de trabajo | Parcial | Hay base de autenticación Supabase y estructura de organización/membresía. Faltan completar y probar los controles de autorización de extremo a extremo. |
-| Fabricantes y biblioteca documental | Parcial | Alta y consulta de fabricantes/documentos, adjuntos privados y metadatos de procedencia. La prueba E2E completa de subida, descarga y aislamiento aún está pendiente. |
-| Parámetros técnicos | Parcial | Captura manual de parámetros, unidades, fuente, página, condiciones, limitaciones y derechos. |
-| Revisión de evidencias | Implementado en su flujo inicial | Estados documentado-no-validado, en revisión, verificado, contradictorio y rechazado, con datos de revisión y trazabilidad. |
-| Contraste de parámetros | Parcial | Existen controles de correspondencia entre evidencia y parámetro declarado, incluidas comprobaciones de unidades y valores. No reemplazan la revisión técnica del documento y de sus condiciones. |
-| Lectura de Excel | Implementado como vista previa | Permite seleccionar un .xlsx, leer sus hojas en el navegador y mostrar encabezados y una muestra de filas. No guarda ni importa registros en la base de datos. |
-| Cálculo APR | Experimental / preliminar | Motor versionado APR_PRELIMINAR 0.2.0 para comprobaciones parciales de larguero aislado. El resultado global permanece «INCOMPLETO / NO EVALUABLE». |
-| Otras familias de cálculo | No implementado | No hay motores habilitados para compactación, cantiléver, dinámica, picking, entreplantas ni sistemas automatizados. |
-| Diseño, planos y despiece | En desarrollo / objetivo | Forma parte del alcance previsto, pero no debe interpretarse como un flujo completo de diseño y validación estructural. |
-| Informes, firma y emisión | No implementado como flujo completo | La generación documental controlada y la firma integrada siguen siendo objetivos de producto. |
-| Suscripciones, pagos y facturación | No implementado | No hay un servicio comercial SaaS operativo. |
+| Módulo                              | Estado actual                       | Alcance real                                                                                                                                                                                      |
+| ----------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aplicación web                      | Implementado                        | Interfaz React/TypeScript publicada mediante GitHub Pages.                                                                                                                                        |
+| Cuenta y espacios de trabajo        | Parcial                             | Hay base de autenticación Supabase y estructura de organización/membresía. Faltan completar y probar los controles de autorización de extremo a extremo.                                          |
+| Fabricantes y biblioteca documental | Parcial                             | Alta y consulta de fabricantes/documentos, adjuntos privados y metadatos de procedencia. La prueba E2E completa de subida, descarga y aislamiento aún está pendiente.                             |
+| Parámetros técnicos                 | Parcial                             | Captura manual de parámetros, unidades, fuente, página, condiciones, limitaciones y derechos.                                                                                                     |
+| Revisión de evidencias              | Implementado en su flujo inicial    | Estados documentado-no-validado, en revisión, verificado, contradictorio y rechazado, con datos de revisión y trazabilidad.                                                                       |
+| Contraste de parámetros             | Parcial                             | Existen controles de correspondencia entre evidencia y parámetro declarado, incluidas comprobaciones de unidades y valores. No reemplazan la revisión técnica del documento y de sus condiciones. |
+| Lectura de Excel                    | Implementado como vista previa      | Permite seleccionar un .xlsx, leer sus hojas en el navegador y mostrar encabezados y una muestra de filas. No guarda ni importa registros en la base de datos.                                    |
+| Cálculo APR                         | Experimental / preliminar           | Motor versionado APR_PRELIMINAR 0.2.0 para comprobaciones parciales de larguero aislado. El resultado global permanece «INCOMPLETO / NO EVALUABLE».                                               |
+| Otras familias de cálculo           | No implementado                     | No hay motores habilitados para compactación, cantiléver, dinámica, picking, entreplantas ni sistemas automatizados.                                                                              |
+| Diseño, planos y despiece           | En desarrollo / objetivo            | Forma parte del alcance previsto, pero no debe interpretarse como un flujo completo de diseño y validación estructural.                                                                           |
+| Informes, firma y emisión           | No implementado como flujo completo | La generación documental controlada y la firma integrada siguen siendo objetivos de producto.                                                                                                     |
+| Suscripciones, pagos y facturación  | No implementado                     | No hay un servicio comercial SaaS operativo.                                                                                                                                                      |
 
 ### 2.1 Importador Excel: límite importante
 
@@ -142,20 +142,20 @@ La dirección arquitectónica es un monolito modular, con separación entre inte
 
 Requisitos: Node.js compatible con Vite 8 (Node 20.19+ o 22.12+ recomendado).
 
-~~~bash
+```bash
 npm install
 npm run dev
-~~~
+```
 
 Comprobaciones disponibles:
 
-~~~bash
+```bash
 npm run format:check
 npm run typecheck
 npm test
 npm run lint
 npm run build
-~~~
+```
 
 El pipeline de CI asociado a la incorporación de la vista previa Excel completó correctamente formato, TypeScript, pruebas, lint y build. Esto valida esos controles de software en esa revisión; no valida los métodos de cálculo ni la seguridad integral del SaaS.
 
