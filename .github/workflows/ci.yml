@@ -29,15 +29,6 @@ jobs:
           bun-version: latest
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Capture Prettier output for XLSX files
-        run: |
-          bunx prettier --write src/components/xlsx-import-preview.tsx src/lib/xlsx-import.ts
-          echo '---FORMATTED_COMPONENT_BEGIN---'
-          cat src/components/xlsx-import-preview.tsx
-          echo '---FORMATTED_COMPONENT_END---'
-          echo '---FORMATTED_LIBRARY_BEGIN---'
-          cat src/lib/xlsx-import.ts
-          echo '---FORMATTED_LIBRARY_END---'
       - name: Check formatting
         run: bun run format:check
       - name: Type check
