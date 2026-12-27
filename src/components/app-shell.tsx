@@ -21,20 +21,25 @@ import {
   X,
 } from "lucide-react";
 
-const navigation = [
-  { path: "/", label: "Panel de control", icon: LayoutDashboard },
-  { path: "/sistemas", label: "Sistemas", icon: Boxes },
+const primaryNavigation = [
+  { path: "/", label: "Inicio", icon: LayoutDashboard },
+  { path: "/biblioteca", label: "Fabricantes y documentos", icon: Factory },
+  { path: "/configurador", label: "Cálculos", icon: Calculator },
+  { path: "/trazabilidad", label: "Revisión y trazabilidad", icon: History },
+] as const;
+
+const advancedNavigation = [
+  { path: "/sistemas", label: "Familias de sistemas", icon: Boxes },
   { path: "/modelos", label: "Modelos y componentes", icon: ComponentIcon },
   { path: "/tablas-cargas", label: "Tablas de cargas", icon: TableProperties },
-  { path: "/configurador", label: "Configurador / cálculo", icon: Calculator },
   { path: "/comparador", label: "Comparador", icon: GitCompareArrows },
-  { path: "/biblioteca", label: "Fabricantes y documentos", icon: Factory },
-  { path: "/trazabilidad", label: "Trazabilidad", icon: History },
   { path: "/cargas-previstas", label: "Peso previsto", icon: ClipboardList },
   { path: "/contradicciones", label: "Contradicciones", icon: GitCompareArrows },
   { path: "/alcance", label: "Alcance normativo", icon: ListChecks },
   { path: "/cuenta", label: "Cuenta y espacio local", icon: UserRound },
 ] as const;
+
+const navigation = [...primaryNavigation, ...advancedNavigation];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -43,7 +48,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const current =
-    navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ?? navigation[0];
+    navigation.find((item) => item.path !== "/" && pathname.startsWith(item.path)) ??
+    navigation[0]!;
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -92,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </p>
         ) : null}
         <nav className="space-y-1" aria-label="Navegación principal">
-          {navigation.map((item) => {
+          {primaryNavigation.map((item) => {
             const active = item.path === "/" ? pathname === "/" : pathname.startsWith(item.path);
             const Icon = item.icon;
             return (
@@ -112,6 +118,32 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
+          <details
+            className="mt-3"
+            open={advancedNavigation.some((item) => pathname.startsWith(item.path))}
+          >
+            <summary className="flex min-h-9 cursor-pointer items-center rounded-md px-3 text-[11px] font-semibold text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground">
+              Herramientas avanzadas
+            </summary>
+            <div className="mt-1 space-y-1">
+              {advancedNavigation.map((item) => {
+                const active = pathname.startsWith(item.path);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setMobileOpen(false)}
+                    title={collapsed ? item.label : undefined}
+                    className={`flex min-h-9 items-center rounded-md text-[12px] transition-colors ${collapsed ? "justify-center px-2" : "gap-3 pl-5 pr-3"} ${active ? "bg-sidebar-accent text-sidebar-foreground" : "text-sidebar-muted hover:bg-sidebar-accent/70 hover:text-sidebar-foreground"}`}
+                  >
+                    <Icon className="size-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                  </Link>
+                );
+              })}
+            </div>
+          </details>
         </nav>
       </div>
 

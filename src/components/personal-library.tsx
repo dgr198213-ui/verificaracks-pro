@@ -682,8 +682,7 @@ export function PersonalLibrary() {
         </div>
         <span className="text-xs text-muted-foreground">
           {organization?.name ?? "Espacio no disponible"} · {manufacturers.length} fabricantes ·{" "}
-          {documents.length} documentos · {parameterEvidence.length} parámetros ·{" "}
-          {parameterEvidence.length} parámetros
+          {documents.length} documentos · {parameterEvidence.length} parámetros
         </span>
       </div>
       {error ? (
